@@ -21,7 +21,7 @@ One writer owns production edits.
 - **MEDIUM:** preflight/final review; zero or one optional native reader.
 - **LARGE:** MEDIUM plus relevant risks/ordering; at most two concurrent readers.
 
-Read [execution](references/execution.md) for non-trivial tasks,
+Read [execution](references/execution.md) for code and non-trivial work,
 [evidence](references/evidence.md) for checks/dirty content, and
 [review](references/review.md) when the profile/policy requires it. Preserve original user index,
 worktree and untracked ownership. Overlap requires isolation or an explicit

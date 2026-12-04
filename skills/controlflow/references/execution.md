@@ -128,8 +128,16 @@ fewest lines; a focused module can be better than growing an unrelated god-file.
   organization, not merely an extractable small class/function.
 - Compatibility aliases, deprecated paths, migration shims, dual implementations,
   and fallback APIs need an explicit requirement or repository/product evidence.
-- Comments and documentation explain non-obvious decisions, invariants,
-  constraints, and reasons; avoid restating straightforward code.
+- Add or update XML documentation for new or materially changed APIs in
+  ecosystems that support it, such as C#/.NET. Follow the local XML documentation
+  style and describe behavior callers need to know.
+- Add comments that explain non-obvious logic, decisions, invariants, and
+  constraints. Focus on the reasoning a reader needs to understand the code.
+- Use the language the user explicitly requests for code comments and
+  documentation. Otherwise, use the prevailing language in the nearest code
+  comments and documentation. Check the same member, its containing type, the
+  file, then neighboring files for the same feature. If the language remains
+  unclear, use English.
 - Match validation effort to risk: retain meaningful verification and use existing
   test mechanisms before adding testing infrastructure.
 

@@ -130,6 +130,13 @@ Assert-Contains $verify 'zero shipped subagents' 'no new verifier agent requirem
 Assert-Contains $review 'reuse native `/review` findings' 'native generic review ownership and reuse'
 Assert-Contains $review 'a specific reviewer or review mode' 'the contract controls independent reviewer requirements'
 
+# --- code documentation and comment language ---
+Assert-Contains $execution 'Add or update XML documentation for new or materially changed APIs' 'XML documentation scope'
+Assert-Contains $execution 'Add comments that explain non-obvious logic' 'comments explain non-obvious logic'
+Assert-Contains $execution 'Use the language the user explicitly requests for code comments and documentation. Otherwise, use the prevailing language in the nearest code comments and documentation' 'explicit language takes priority over local usage'
+Assert-Contains $execution 'If the language remains unclear, use English.' 'English documentation and comment fallback'
+Assert-Contains $entry '[execution](references/execution.md) for code' 'code work reaches the implementation rules'
+
 # --- yaml policies: all three explicit-only ---
 Assert-Contains $planYaml "allow_implicit_invocation: false" "plan implicit invocation disabled"
 Assert-Contains $verifyYaml "allow_implicit_invocation: false" "verify implicit invocation disabled"
