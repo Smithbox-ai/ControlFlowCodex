@@ -57,7 +57,8 @@ See [V4 interfaces and payloads](docs/v4-runtime.md).
 
 ### First run
 
-1. For Codex `0.166.0-alpha.5.1`, install from a trusted checkout with
+1. For Codex CLI `0.174.0` or Codex `0.166.0-alpha.5.1`, install from a trusted
+   checkout with
    `pwsh -NoProfile -File scripts/install.ps1 -Flavor NativeLegacy -Force`.
    An existing owned installation can be updated with `-Force` alone: its flavor
    is preserved and reported. A fresh checkout defaults to Universal; it does not
@@ -243,9 +244,10 @@ aid, not a security boundary. See [hook integration and limitations](docs/hooks.
 Requires Git and PowerShell 7.4 or newer; 7.6.9 is tested and recommended.
 The root `plugin.json` is canonical; the
 `.codex-plugin/plugin.json` compatibility manifest mirrors its OpenAI extension.
-For Codex `0.166.0-alpha.5.1`, use the explicit `NativeLegacy` flavor: that host's
-root AgentPlugin loader omits bundled hooks. The default `Universal` flavor keeps
-the canonical root manifest. NativeLegacy contains the same shared runtime,
+For Codex CLI `0.174.0` and Codex `0.166.0-alpha.5.1`, select `NativeLegacy`
+explicitly to load bundled hooks. These hosts skip bundled hooks for the root
+AgentPlugin manifest. The default `Universal` flavor keeps the canonical root
+manifest. NativeLegacy contains the same shared runtime,
 skills and assets, omitting only that root manifest, and rejects unexpected
 recursive skills, links and MCP/apps capabilities. It is a host compatibility
 choice, not a trust bypass or automatic fallback. See
@@ -253,7 +255,7 @@ choice, not a trust bypass or automatic fallback. See
 before choosing a flavor.
 
 ```powershell
-# Fresh install for Codex 0.166.0-alpha.5.1 (canonical checkout is supported).
+# Fresh install with bundled hooks for Codex CLI 0.174.0 or Codex 0.166.0-alpha.5.1.
 pwsh -NoProfile -File scripts/install.ps1 -Flavor NativeLegacy -Force
 # Upgrade: preserve the existing flavor.
 pwsh -NoProfile -File scripts/install.ps1 -Force
@@ -262,7 +264,7 @@ pwsh -NoProfile -File scripts/install.ps1 -Uninstall -Force
 pwsh -NoProfile -File scripts/package.ps1
 ```
 
-For that specific native host, build with `scripts/package.ps1 -Flavor
+For these hosts, build with `scripts/package.ps1 -Flavor
 NativeLegacy` or explicitly select `-Flavor NativeLegacy` when installing from
 the canonical checkout. The installer validates Universal source, omits only its
 root manifest in staging and strictly validates the NativeLegacy result. A fresh

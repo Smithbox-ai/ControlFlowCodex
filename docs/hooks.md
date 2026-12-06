@@ -1,8 +1,9 @@
 # Native hook integration
 
-Codex `0.166.0-alpha.5.1` and Windows Desktop CLI `0.169.0-alpha.11.1` skip bundled
-hooks for root AgentPlugin manifests. The explicit [NativeLegacy package flavor](release.md#explicit-native-compatibility-flavor-candidate)
-uses the supported `.codex-plugin/plugin.json` loader path and bounds recursive
+Codex CLI `0.174.0`, Codex `0.166.0-alpha.5.1` and Windows Desktop CLI
+`0.169.0-alpha.11.1` skip bundled hooks for root AgentPlugin manifests. Explicitly
+select the [NativeLegacy package flavor](release.md#explicit-native-compatibility-flavor-candidate)
+to use the `.codex-plugin/plugin.json` loader path with bounded recursive
 skill/MCP discovery. It does not grant hook trust. Exact native review/trust and
 real callback smoke are still required; discovery alone is not callback PASS.
 

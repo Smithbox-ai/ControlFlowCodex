@@ -10,16 +10,16 @@ upgrade and rollback, use [the installation guide](installation-v4.md).
 ## Explicit native compatibility flavor (candidate)
 
 The canonical repository and default `Universal` package retain the Agent
-Plugins root `plugin.json`. Codex `0.166.0-alpha.5.1` selects that format before
-the compatibility manifest, but its plugin loader explicitly returns no hook
-sources for `PluginManifestFormat::AgentPlugin`. Valid JSON or the presence of
-`extensions.com.openai.hooks` does not establish host support. See the
-[version-matched loader](https://github.com/openai/codex/blob/rust-v0.166.0-alpha.5.1/codex-rs/core-plugins/src/loader.rs)
+Plugins root `plugin.json`. The plugin loaders in Codex CLI `0.174.0` and Codex
+`0.166.0-alpha.5.1` return no bundled hook sources for
+`PluginManifestFormat::AgentPlugin`. See the
+[0.174.0 loader](https://github.com/openai/codex/blob/rust-v0.174.0/codex-rs/core-plugins/src/loader.rs#L889-L899),
+[0.166.0-alpha.5.1 loader](https://github.com/openai/codex/blob/rust-v0.166.0-alpha.5.1/codex-rs/core-plugins/src/loader.rs)
 and [manifest selection](https://github.com/openai/codex/blob/rust-v0.166.0-alpha.5.1/codex-rs/utils/plugins/src/plugin_namespace.rs).
 
-Explicitly build `-Flavor NativeLegacy` for this host. The separately named
-`controlflow-codex-<version>-native-legacy.zip` contains the same common bytes
-and package inventory, excluding only root `plugin.json`. It keeps
+Explicitly build `-Flavor NativeLegacy` for bundled hooks on these hosts. The
+separately named `controlflow-codex-<version>-native-legacy.zip` contains the same
+common bytes and package inventory, excluding only root `plugin.json`. It keeps
 `.codex-plugin/plugin.json`. Its SHA-256 and `.inventory.json` sidecars identify
 the flavor, all file hashes, host limitation and `callbacks=NOT_RUN`. Preserve
 the previous Universal ZIP and both sidecars; other hosts remain unverified.

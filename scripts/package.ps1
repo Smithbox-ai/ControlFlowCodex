@@ -50,7 +50,7 @@ try {
     Copy-Item -LiteralPath $archive -Destination $destination -Force
     $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
     [IO.File]::WriteAllText($checksumPath, "$hash  $archiveName`n")
-    $receipt = [ordered]@{ schema_version=1; flavor=$Flavor; name=$manifest.name; version=$manifest.version; archive_sha256=$hash; callbacks='NOT_RUN'; host_compatibility=if($Flavor -ceq 'NativeLegacy'){'Codex 0.166.0-alpha.5.1 Legacy loader path; other hosts unverified; exact native trust and callbacks still required'}else{'AgentPlugin format; hooks unavailable in Codex 0.166.0-alpha.5.1'}; files=@(foreach($p in $expected){[ordered]@{path=$p;sha256=(Get-FileHash -LiteralPath (Join-Path $staging $p)).Hash.ToLowerInvariant()}}) }
+    $receipt = [ordered]@{ schema_version=1; flavor=$Flavor; name=$manifest.name; version=$manifest.version; archive_sha256=$hash; callbacks='NOT_RUN'; host_compatibility=if($Flavor -ceq 'NativeLegacy'){'Codex CLI 0.174.0 and Codex 0.166.0-alpha.5.1 Legacy loader path; other hosts unverified; exact native trust and callbacks still required'}else{'AgentPlugin format; bundled hooks skipped in Codex CLI 0.174.0 and Codex 0.166.0-alpha.5.1'}; files=@(foreach($p in $expected){[ordered]@{path=$p;sha256=(Get-FileHash -LiteralPath (Join-Path $staging $p)).Hash.ToLowerInvariant()}}) }
     [IO.File]::WriteAllText($inventoryPath, ($receipt|ConvertTo-Json -Depth 10))
     Write-Output "VALID extracted package $destination (flavor $Flavor, version $($manifest.version), $($actual.Count) files; callbacks NOT_RUN)"
 } finally {

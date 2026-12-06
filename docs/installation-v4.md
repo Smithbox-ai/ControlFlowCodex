@@ -10,12 +10,13 @@ together for upgrades, recovery and rollback.
 ## Select the host flavor
 
 - `Universal` is the default package and retains canonical root `plugin.json`.
-- Codex `0.166.0-alpha.5.1` requires explicit `NativeLegacy` for bundled hooks.
+- Codex CLI `0.174.0` and Codex `0.166.0-alpha.5.1` require explicit `NativeLegacy`
+  for bundled hooks.
   It uses `.codex-plugin/plugin.json`, with the same shared runtime, four skills
   and assets; only the root manifest is omitted. It does not grant hook trust.
 
 Fresh canonical/Universal source defaults to Universal. Select NativeLegacy
-explicitly for the host above; a fresh NativeLegacy artifact also requires that
+explicitly for these hosts; a fresh NativeLegacy artifact also requires that
 explicit selection. For an existing owned target, omitted `-Flavor` preserves
 and reports its current format. No host autodetection or cross-flavor fallback
 is performed. See [host compatibility](release.md#explicit-native-compatibility-flavor-candidate).
@@ -104,8 +105,9 @@ For the inspected Codex CLI, `codex plugin remove controlflow-codex@local-person
 is the separate supported native uninstall/cache operation; inspect its current
 help before use. Use it when deactivation of the native cached plugin is intended.
 Do not delete `.codex` or reset trusted hashes. To reinstall from this checkout
-for Codex0.166.0-alpha.5.1, explicitly use `-Flavor NativeLegacy -Force`, then use
-the host's supported plugin-add flow and review any new exact hook trust request.
+for Codex CLI `0.174.0` or Codex `0.166.0-alpha.5.1`, explicitly use
+`-Flavor NativeLegacy -Force`, then use the host's supported plugin-add flow and
+review any new exact hook trust request.
 
 ## Existing tasks and acceptance
 
