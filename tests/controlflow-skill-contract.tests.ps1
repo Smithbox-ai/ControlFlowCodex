@@ -213,5 +213,12 @@ Assert-Contains $evidence 'verifier revision' 'record an independently reproduci
 Assert-Contains $reviewReference 'before sharing the writer' 'obtain initial independent findings before the writer verdict'
 Assert-Contains $reviewReference 'prior findings' 'focus subsequent review using findings from previous rounds'
 
+Assert-Contains $execution 'falsifiable hypothesis' 'repair tests a predicted cause before changing the implementation'
+Assert-Contains $plan '#vertical-test-slices' 'implementation parts link the vertical test recipe'
+Assert-Contains $evidence 'zero executed tests' 'test review inspects suppressed or empty execution'
+Assert-Contains $review 'Spec and behavior' 'review compares external outcomes to approved intent'
+Assert-Contains $review 'Repository and impact' 'review traces callers and the current repository rules'
+Assert-Contains $execution 'record count and transaction' 'data verification exercises the expected result and write boundary'
+
 Write-Output "VALID skill behavior contract"
 

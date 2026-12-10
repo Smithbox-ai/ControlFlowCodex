@@ -11,6 +11,7 @@ $p=V4Contract $r;$v=Get-Content $p -Raw|ConvertFrom-Json -AsHashtable
 $v.checks[0].command=@'
 $mode=if(Test-Path -LiteralPath '.cache/report-mode'){[IO.File]::ReadAllText('.cache/report-mode')}else{'pass'}
 if($mode -ceq 'missing'){[IO.File]::Delete('.cache/report.xml');exit 0}
+if($mode -ceq 'no-rewrite'){exit 0}
 $xml=switch -CaseSensitive($mode){
  'zero' {'<test-run total="0" passed="0" failed="0" skipped="0" inconclusive="0" asserts="0" result="Passed"/>'}
  'failure' {'<test-run total="1" passed="0" failed="1" skipped="0" inconclusive="0" asserts="1" result="Failed"><test-case name="fixture" result="Failed" asserts="1"/></test-run>'}
@@ -49,6 +50,10 @@ File $r '.cache/build-input' 'changed input'
 RejectsQAEvidence {Artifact $r $rp qa-recheck @($qa,$impl) $payload} 'StaleDeclaredInputRejectsPlainQACapture'
 Assert ('QA_CAPTURE_MISSING_OR_STALE:build' -cin (Test-ControlFlowGate $r $rp Completion).reasons) 'StalePlainInputBlocksCompletion'
 $build=Capture-ControlFlowCheck $r $rp build
+File $r '.cache/report-mode' 'no-rewrite'
+$unchanged=Capture-ControlFlowCheck $r $rp check-1
+Assert ($unchanged.exit_code -eq 0 -and $unchanged.status -ceq 'FAIL' -and $unchanged.quality.status -ceq 'NOT_RUN' -and $unchanged.quality.error -ceq 'REPORT_NOT_REWRITTEN') 'UnchangedReportCannotSatisfyRecapture'
+RejectsQAEvidence {Artifact $r $rp qa-recheck @($qa,$impl) $payload} 'UnchangedReportRejectsQARecheck'
 foreach($case in @(@{mode='missing';quality='NOT_RUN'},@{mode='zero';quality='FAIL'},@{mode='failure';quality='FAIL'})){
  File $r '.cache/report-mode' $case.mode
  $capture=Capture-ControlFlowCheck $r $rp check-1

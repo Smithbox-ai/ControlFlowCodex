@@ -1,7 +1,36 @@
-param([Parameter(Mandatory)][string]$RepoRoot,[Parameter(Mandatory)][string]$RunPath,[string]$CommitSha)
+[CmdletBinding(DefaultParameterSetName='Explain')]
+param(
+    [Parameter(Mandatory)][string]$RepoRoot,
+    [Parameter(Mandatory)][string]$RunPath,
+    [string]$CommitSha,
+    [Parameter(Mandatory,ParameterSetName='Resume')][switch]$ResumeSummary,
+    [Parameter(ParameterSetName='Resume')][switch]$Json
+)
 $ErrorActionPreference='Stop'
 Import-Module "$PSScriptRoot/ControlFlow.Core.psm1" -Force -DisableNameChecking
-$r=Test-ControlFlowGate @PSBoundParameters -Kind Completion
+$r=Test-ControlFlowGate -RepoRoot $RepoRoot -RunPath $RunPath -CommitSha $CommitSha -Kind Completion -ResumeSummary:$ResumeSummary
+if($ResumeSummary){
+    $summary=$r.resume_summary
+    if($null -eq $summary){
+        $action=if('RESUME_OBSERVATION_CHANGED' -cin $r.reasons){'Repeat the observation after changes settle.'}else{'Run explain-gate without ResumeSummary for error details.'}
+        $summary=[ordered]@{run_path=$RunPath;gate_status='ERROR';gaps=@{items=@($r.reasons);count=$r.reasons.Count};next_action=$action}
+    }
+    if($Json){$summary | ConvertTo-Json -Depth 10 -Compress}
+    else {
+        Write-Output "ControlFlow $($summary.task_id) $($summary.run_status) (completion $($summary.gate_status))"
+        if($summary.goal){Write-Output $summary.goal}
+        Write-Output $summary.next_action
+        if($summary.pending_decisions.count){Write-Output "Pending decisions: $($summary.pending_decisions.items -join ', ') ($($summary.pending_decisions.count) total)"}
+        if($summary.pending_interrupt_id){Write-Output "Pending interrupt: $($summary.pending_interrupt_id)"}
+        if($summary.blockers.count){Write-Output "Open blockers: $($summary.blockers.items -join ', ') ($($summary.blockers.count) total)"}
+        foreach($gap in $summary.gaps.items){Write-Output $gap}
+        Write-Output "Run: $($summary.run_path)"
+        if($summary.contract_path){Write-Output "Contract: $($summary.contract_path)"}
+    }
+    if($r.status -ceq 'PASS'){exit 0}
+    if($r.status -ceq 'FAIL'){exit 1}
+    exit 2
+}
 Write-Output ("Completion gate: {0}" -f $r.status)
 if($r.status -eq 'PASS') {
     Write-Output 'Current recorded evidence satisfies the completion gate. This does not verify inputs that were not recorded or the semantic truth of assessments.'

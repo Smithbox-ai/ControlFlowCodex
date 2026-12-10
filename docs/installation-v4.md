@@ -1,6 +1,6 @@
 # Install ControlFlow V4
 
-Package candidate `4.0.0-rc.3` starts new tasks with contract/runtime `4.0.0`.
+Package candidate `4.0.0-rc.4` starts new tasks with contract/runtime `4.0.0`.
 It is an installable candidate, not a stable or comparative-quality claim.
 Git and PowerShell 7.4 or newer are required; 7.6.9 is tested and recommended.
 Start from the verified artifact and retain
@@ -23,17 +23,17 @@ is performed. See [host compatibility](release.md#explicit-native-compatibility-
 
 ## Verify, extract and install
 
-The NativeLegacy artifact is `controlflow-codex-4.0.0-rc.3-native-legacy.zip`;
-Universal is `controlflow-codex-4.0.0-rc.3.zip`. Both extract a top-level
+The NativeLegacy artifact is `controlflow-codex-4.0.0-rc.4-native-legacy.zip`.
+Universal is `controlflow-codex-4.0.0-rc.4.zip`. Both extract a top-level
 `controlflow-codex/` directory. Replace the example paths with your downloaded
 artifact and a new extraction directory; compare the hash with the trusted
 checksum before extraction:
 
 ```powershell
-$archive = 'C:/Downloads/controlflow-codex-4.0.0-rc.3-native-legacy.zip'
+$archive = 'C:/Downloads/controlflow-codex-4.0.0-rc.4-native-legacy.zip'
 Get-FileHash -LiteralPath $archive -Algorithm SHA256
-Expand-Archive -LiteralPath $archive -DestinationPath 'C:/Temp/controlflow-rc3'
-$source = 'C:/Temp/controlflow-rc3/controlflow-codex'
+Expand-Archive -LiteralPath $archive -DestinationPath 'C:/Temp/controlflow-rc4'
+$source = 'C:/Temp/controlflow-rc4/controlflow-codex'
 pwsh -NoProfile -File "$source/scripts/install.ps1" -Flavor NativeLegacy -Force -DryRun
 pwsh -NoProfile -File "$source/scripts/install.ps1" -Flavor NativeLegacy -Force
 ```
@@ -60,9 +60,16 @@ enablement, discovery and actual callback verification are separate steps.
 Untrusted or unsupported callbacks require explicit manual fallback, not a claim
 of automatic enforcement. See [hooks and fallback](hooks.md).
 
-From the extracted source, `scripts/doctor.ps1 -RepoRoot <repo>` provides a
-read-only storage/repository diagnostic. It does not prove native activation,
-trust, callback delivery or write permission. Invoke a task with
+From the extracted source, `scripts/doctor.ps1 -RepoRoot <repo> -Json` reports
+the repository and storage configuration. Activation and fallback start
+`UNKNOWN`. Callback delivery and write checks start `NOT_RUN`.
+Run `scripts/smoke-host.ps1 -StorageOnly -Json` explicitly to check flush, atomic
+replacement, concurrent reading and cleanup in disposable external state. On
+hosts with a linked temporary path, select a physical external `-ScratchRoot`.
+This verifies the scratch directory's filesystem. Native callback observations
+use the separate procedure in [Native hook integration](hooks.md).
+
+Invoke a task with
 `$controlflow-codex:controlflow <your task>`; no V4 toggle is needed.
 
 ## Upgrade and rollback

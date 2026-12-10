@@ -61,6 +61,15 @@
   Profile preflight and conformance review check material complexity beyond
   accepted scope; safe light docs retain a compact route without extra readers.
 
+## 4.0.0-rc.4 - diagnostics and verification candidate
+
+- Validate Pilot, Release and Risk corpora before packaging a release.
+- Distinguish package presence, native callbacks and disposable storage writes in diagnostics.
+- Add an explicit read-only resume summary for V4 and existing V3 runs.
+- Reject malformed JUnit and Stryker reports that could hide failed or unexecuted tests.
+- Add development-only hook metadata collection and synthetic runtime timings.
+- Clarify causal repair, vertical test slices, review impact and operational QA.
+
 ## 4.0.0-rc.3 - installer lifecycle candidate
 
 - Preserve the installed flavor for ordinary `install.ps1 -Force` upgrades and

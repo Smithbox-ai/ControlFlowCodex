@@ -452,7 +452,8 @@ function Get-ControlFlowGitSnapshot {
     $untracked=@(Get-CFNul (Invoke-CFGit $root @('ls-files','--others','--exclude-standard','-z')))
     foreach($path in $untracked){$paths[$path]='100644'}
     $dirty=Get-CFMap
-    $status=@(Get-CFNul (Invoke-CFGit $root @('status','--porcelain=v1','-z','--untracked-files=all')))
+    # Status can otherwise refresh the user's index as a side effect of observation.
+    $status=@(Get-CFNul (Invoke-CFGit $root @('--no-optional-locks','status','--porcelain=v1','-z','--untracked-files=all')))
     for($i=0;$i -lt $status.Count;$i++) {
         $record=$status[$i];if($record.Length -lt 4 -or $record[2] -ne ' '){throw 'GIT_INVALID_STATUS_RECORD'}
         $dirty[$record.Substring(3)]=$true

@@ -77,8 +77,18 @@ Native code review covers general correctness, security and style.
 
 ## Findings
 
+**Spec and behavior** compares the approved criteria and original QA
+expectations to the observed behavior, including negative and boundary cases.
+**Repository and impact** traces the changed entry points to their immediate
+callers and callees, current repository rules, compatibility contracts and
+applicable existing helpers. Reuse native `/review` findings for this source.
+
 Order findings by severity with file/line evidence and confidence. Distinguish
-validated blockers from hypotheses and state validation gaps.
+validated blockers from hypotheses and state validation gaps. Report a root
+cause once, with the affected axes. An optional MEDIUM reader can check one
+focused question. LARGE can use two distinct questions inside the reader limit.
+When independence cannot be observed, describe it as manual or unverified in
+the packet, following the contract's existing judge requirements.
 
 Halt for: security, authorization, secret-handling, destructive-action, or
 data-integrity defects; failed core behavior or acceptance criteria;

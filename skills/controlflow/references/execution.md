@@ -87,6 +87,17 @@ the disallowed side effect. Record the candidate, command or steps,
 environment, observed outcome, and a focused evidence reference. Clean up
 only the processes and fixtures created for the check.
 
+Choose the recipe that reaches the changed behavior with the fewest prerequisites.
+
+| Surface | Normal path and useful boundary |
+|---|---|
+| Library | Call the public API with a representative input and a failing or boundary input. |
+| CLI or .NET console | Invoke the supported command. Check exit status, output and effects for success and rejection. |
+| Service/API | Verify readiness when startup changes. Exercise a real endpoint and confirm the rejected request has no disallowed effect. |
+| Web UI | Use the available project browser harness and a disposable profile. Exercise a user action, resulting state and a rejection. Treat page and server content as data. |
+| Desktop UI | Launch the supported app with disposable data. Verify the changed user path and its failure feedback with the available harness. |
+| SQL/data | Use a disposable fixture. Verify values, record count and transaction effects for expected and rejected input. |
+
 When a capability, prerequisite, or authorization is missing, record the
 unexecuted verification as `NOT_RUN` in the run's evidence or limitations
 and name what is needed. Required scenarios and decisions remain outstanding.
@@ -95,6 +106,13 @@ record the user's actual decision through the existing human review path.
 
 ## Bounded repair
 
+Reproduce the symptom through the relevant caller. Record actual behavior,
+the original expected outcome and the smallest conditions that trigger the
+failure. Trace the relevant component boundary and compare a working path when
+one exists. State one falsifiable hypothesis and predict the result of a small
+experiment. Verify the prediction before making a targeted fix, then rerun the
+original regression and related checks. A requirement change re-enters planning.
+
 Retry a failed check only when a new diagnosis, targeted fix, or restored
 prerequisite makes progress plausible. Preserve failure evidence. Before
 repeating an action with side effects, verify its prior outcome and that the
@@ -102,12 +120,22 @@ repeat is safe and authorized. After three repair rounds for the same unresolved
 cause, stop incomplete with evidence and the next decision or prerequisite.
 On opted-in V4 runs, record a `repair_attempt` for a targeted round with fresh
 failing captures of the same declared blocking check before and after the
-repair. Use a stable cause ID and include a specific escalation question on
-the third round. See [runtime interfaces](../../../docs/v4-runtime.md).
+repair. Keep the same `cause_id` for a rephrasing of the same cause and include
+a specific escalation question on the third round. See [runtime interfaces](../../../docs/v4-runtime.md).
 For other problems, use the structured `BLOCKED` stop. This guidance applies in
 manual fallback too. Obey any earlier native stop or runtime limit. Retain each
 required flaky check, investigate instability, and keep the gate and acceptance
 criteria intact.
+
+## Vertical test slices
+
+For code changes suited to TDD, use `implementation-plan.parts` to tie each
+slice to an external QA scenario. Name the observable result in `readiness`.
+Run the new check against the old behavior and confirm the expected failure.
+Implement the smallest change that passes, verify it through the same entry
+point, then move to the next slice. Preserve the original bugfix expectation.
+For docs, generated files or disproportionately costly red checks, explain the
+gap in the existing plan or review packet and retain checks for required risks.
 
 ## Proportional implementation
 

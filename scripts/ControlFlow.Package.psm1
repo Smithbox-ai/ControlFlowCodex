@@ -61,6 +61,15 @@ function Assert-ControlFlowContained([string]$Path, [string]$Root) {
     return $full
 }
 
+function Resolve-ControlFlowExternalDirectory([string]$Path) {
+    $root = Resolve-ControlFlowPath $Path
+    if (-not [IO.Directory]::Exists($root)) { throw 'Expected an existing physical directory.' }
+    for ($cursor=$root; $cursor; $cursor=[IO.Path]::GetDirectoryName($cursor)) {
+        if (Test-Path -LiteralPath (Join-Path $cursor '.git')) { throw 'Directory must be outside Git worktrees.' }
+    }
+    return $root
+}
+
 function Assert-ControlFlowTree([string]$Path) {
     $full = Resolve-ControlFlowPath $Path
     if (Test-Path -LiteralPath $full -PathType Container) {
@@ -227,4 +236,4 @@ function Copy-ControlFlowPackage([string]$SourceRoot, [string]$Destination, [Val
     $null = Assert-ControlFlowPackage $dest -Flavor $Flavor
 }
 
-Export-ModuleMember -Function Resolve-ControlFlowPath, Test-ControlFlowContained, Assert-ControlFlowContained, Assert-ControlFlowTree, Remove-ControlFlowTree, Move-ControlFlowTree, Get-ControlFlowInventory, Assert-ControlFlowNoObsoleteFiles, Get-ControlFlowPackageFiles, Assert-ControlFlowPackage, Copy-ControlFlowPackage
+Export-ModuleMember -Function Resolve-ControlFlowPath, Test-ControlFlowContained, Assert-ControlFlowContained, Resolve-ControlFlowExternalDirectory, Assert-ControlFlowTree, Remove-ControlFlowTree, Move-ControlFlowTree, Get-ControlFlowInventory, Assert-ControlFlowNoObsoleteFiles, Get-ControlFlowPackageFiles, Assert-ControlFlowPackage, Copy-ControlFlowPackage

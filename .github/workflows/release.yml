@@ -78,6 +78,15 @@ jobs:
           Import-Module (Join-Path $env:RUNNER_TEMP 'Pester5/Pester.psd1') -Force
           ./tests/run-contract-tests.ps1 -UsePester
           if ($LASTEXITCODE -ne 0) { throw "Contract suite failed: $LASTEXITCODE" }
+      - name: Validate corpora without model calls
+        shell: pwsh
+        run: |
+          ./evals/run-e2e.ps1 -RepoRoot . -Suite Pilot -ValidateOnly
+          if ($LASTEXITCODE -ne 0) { throw "Pilot corpus validation failed: $LASTEXITCODE" }
+          ./evals/run-e2e.ps1 -RepoRoot . -Suite Release -ValidateOnly
+          if ($LASTEXITCODE -ne 0) { throw "Release corpus validation failed: $LASTEXITCODE" }
+          ./evals/run-risk-diagnostics.ps1 -RepoRoot . -ValidateOnly
+          if ($LASTEXITCODE -ne 0) { throw "Risk diagnostics validation failed: $LASTEXITCODE" }
       - name: Build package
         id: package
         shell: pwsh

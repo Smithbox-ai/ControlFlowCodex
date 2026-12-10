@@ -82,6 +82,8 @@ rationale, bounded method and scenario/check bindings against
 Require a planned bugfix regression that fails on the old defect and passes on
 the fix after preflight. Green tests alone do not establish sensitivity; reject
 an unsupported run or a skip justified only by a green suite.
+Check that each planned slice has an observable outcome and that material
+operational scenarios exercise the relevant entry point and failure boundary.
 
 ## Verdict
 

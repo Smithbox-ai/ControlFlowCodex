@@ -75,6 +75,12 @@ do not substitute a synthetic test report for an ordinary command check.
 
 ## Test sensitivity
 
+For a new test, identify the criterion or risk, observable invariant and a
+realistic defect it would detect. Check existing coverage before adding it.
+During review, inspect weakened assertions, removed negative cases, skips and
+zero executed tests. Use the normal public entry point and keep private
+implementation details private. Record unavailable old-source evidence as a gap.
+
 For each newly saved code-judged QA plan, include `payload.mutation_assessment`
 before the implementation plan. Full human-only plans and light docs are exempt
 from this assessment guard; historic saved QA and V3 evidence remain readable.

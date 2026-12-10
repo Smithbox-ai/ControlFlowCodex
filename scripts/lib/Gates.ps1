@@ -110,8 +110,8 @@ function Get-CFV4ProfileSummary($Read,$ContractRead,$Source,$Profile) {
     }
     return [ordered]@{id=$Profile.id;kind=$Profile.kind;required=$Profile.required;status=$status;capability=$Profile.capability;check_ids=$Profile.check_ids;observations=$observations;reasons=@(foreach($observation in $observations){foreach($reason in $observation.reasons){$observation.check_id+':'+$reason}})}
 }
-function Get-CFV4GateReasons($Read,$ContractRead,$Source,$Fresh,$InputDigests=$null) {
-    $c=$ContractRead.contract;$artifacts=Get-CFV4Artifacts $Read $c $InputDigests -Source $Source
+function Get-CFV4GateReasons($Read,$ContractRead,$Source,$Fresh,$InputDigests,$Artifacts) {
+    $c=$ContractRead.contract
     if($c.contract_status -cne 'final'){'DRAFT_CANNOT_COMPLETE';return}
     try{Assert-CFV4Execution $Read $ContractRead}catch{'V4_PREFLIGHT_MISSING_OR_STALE'}
     Get-CFV4BaselineInputReasons $Read $c.checks $Source $InputDigests
@@ -154,11 +154,80 @@ function New-CFCandidate([string]$RepoRoot,[string]$RunPath,[string[]]$OwnedPath
         return @{parent=$parent;tree=$tree;owned_paths=$OwnedPaths;source_digest=$SourceDigest;contract_digest=$ContractDigest;recorded_at=[DateTime]::UtcNow.ToString('o')}
     }finally {if([IO.File]::Exists($indexPath)){[IO.File]::Delete($indexPath)}}
 }
+function Limit-CFResumeList([string[]]$Items) {
+    $shown = @(foreach ($item in ($Items | Select-Object -First 8)) {
+        if ($item.Length -gt 256) { $item.Substring(0,253) + '...' } else { $item }
+    })
+    return [ordered]@{items=$shown; count=$Items.Count}
+}
+function New-CFResumeSummary($Read,$ContractRead,$Artifacts,$Source,$Gate) {
+    $state = $Read.state
+    $contract = $ContractRead.contract
+    $gaps = @(Get-CFUniqueSorted $Gate.reasons)
+    $blockers = @($gaps | Where-Object { $_ -clike 'OPEN_BLOCKER:*' } | ForEach-Object { $_.Substring(13) })
+    $checks = @($gaps | Where-Object { $_ -cmatch '^CHECK_(?:MISSING|FAILED|STALE|MUTATION_SCOPE_UNVERIFIED):' } | ForEach-Object { ($_ -split ':',2)[1] })
+    $criteria = @($gaps | Where-Object { $_ -clike 'CRITERION_UNCOVERED:*' } | ForEach-Object { ($_ -split ':',2)[1] })
+    $waiting = @($state['human_wait_targets'] | Where-Object { $_ })
+    $decisions = $waiting
+    $needsDesign = $false
+    if ($state.status -ceq 'ACTIVE' -and $null -ne $Artifacts) {
+        $needsDesign = $contract.review_policy.human_design -and $Artifacts.ContainsKey('design') -and
+            -not (Test-CFV4Review $Read $ContractRead $Artifacts.design.ref human design $Artifacts $Source)
+        if ($needsDesign) { $decisions += 'design' }
+        if ($Artifacts.ContainsKey('review-packet')) {
+            foreach ($reason in $gaps) {
+                if ($reason -ceq 'HUMAN_FINAL_REQUIRED') { $decisions += 'final' }
+                if ($reason -cmatch '^JUDGE_MISSING:(.+):human$') { $decisions += $Matches[1] }
+            }
+        }
+    }
+    $interrupt = if ($null -ne $Read.pending_interrupt -and $Read.pending_interrupt.interrupt_id -cne $state['acknowledged_interrupt_id']) { $Read.pending_interrupt.interrupt_id }
+    $action = if ($gaps -cmatch '^(?:LEDGER|SOURCE|CONTRACT)_CHANGED_DURING_GATE$') { 'Repeat the observation after changes settle.' }
+        elseif ($state.status -ceq 'COMPLETED') { 'Inspect the current evidence and recorded completion.' }
+        elseif ($state.status -ceq 'CANCELLED') { 'The run is cancelled. Inspect its evidence using the recorded references.' }
+        elseif ($state['stop_source_digest'] -and $state['stop_source_digest'] -cne $Gate.source_digest) { 'Inspect changes since the recorded stop before requesting a decision.' }
+        elseif ($state.status -ceq 'HUMAN_WAIT') { 'Obtain and record the pending human decision before explicit resumption.' }
+        elseif ($state.status -cne 'ACTIVE') { 'Inspect the recorded stop and obtain an explicit decision before resuming.' }
+        elseif ($blockers.Count) { 'Resolve the open blockers using current evidence.' }
+        elseif ($needsDesign) { 'Obtain the design decision using the existing review path.' }
+        elseif ('DRAFT_CANNOT_COMPLETE' -cin $gaps -or 'V4_PREFLIGHT_MISSING_OR_STALE' -cin $gaps) { 'Finish planning and verify the current preflight.' }
+        elseif ($checks.Count) { 'Capture the listed checks against the current source.' }
+        elseif ($decisions.Count) { 'Obtain the pending human decision using the existing review path.' }
+        elseif ($gaps.Count) { 'Inspect the current completion gate gaps.' }
+        else { 'Inspect the current completion gate result and recorded evidence.' }
+    $refs = [ordered]@{}
+    if ($null -ne $Artifacts) {
+        foreach ($kind in (Get-CFSorted $Artifacts.Keys)) {
+            $ref = $Artifacts[$kind].ref
+            $refs[$kind] = [ordered]@{path=$ref.path; sha256=$ref.sha256}
+        }
+    }
+    $latest = Get-CFV4LatestCaptures $Read
+    $captures = @(foreach ($id in (Get-CFSorted $latest.Keys | Select-Object -First 8)) {
+        $check = $latest[$id]
+        [ordered]@{check_id=$id; capture_id=$check.capture_id; recorded_status=$check.status; source_matches=($check.source_after -ceq $Gate.source_digest)}
+    })
+    return [ordered]@{
+        task_id=$state.task_id; run_id=$state.run_id; run_path=$Read.run_path; contract_path=$state.contract_path
+        goal=$Contract.goal.Substring(0,[Math]::Min(400,$Contract.goal.Length)); tier=$Contract.tier
+        profile=$(if ($Contract.ContainsKey('workflow')) { $Contract.workflow.profile })
+        planning_epoch_id=$state['planning_epoch_id']; revision=$state.revision; run_status=$state.status; legacy_semantics=$Read.legacy_semantics
+        evidence_ref=[ordered]@{path=$state.evidence_ref.path; sha256=$state.evidence_ref.sha256}
+        gate_status=$Gate.status; source_digest=$Gate.source_digest; contract_digest=$Gate.contract_hash
+        source_changed_since_recorded=$(if ($state.ContainsKey('last_observed_source_digest')) { $state.last_observed_source_digest -cne $Gate.source_digest })
+        next_action=$action; pending_interrupt_id=$interrupt; pending_decisions=(Limit-CFResumeList @(Get-CFUniqueSorted $decisions))
+        human_wait_targets=(Limit-CFResumeList $waiting)
+        pending_checks=(Limit-CFResumeList @(Get-CFUniqueSorted $checks)); pending_criteria=(Limit-CFResumeList $criteria)
+        blockers=(Limit-CFResumeList $blockers); gaps=(Limit-CFResumeList $gaps)
+        artifacts=$refs; captures=[ordered]@{items=$captures; count=$latest.Count}
+    }
+}
 function Test-ControlFlowGate {
-    param([Parameter(Mandatory)][string]$RepoRoot,[Parameter(Mandatory)][string]$RunPath,[Parameter(Mandatory)][ValidateSet('Commit','Completion')][string]$Kind,[string]$CommitSha)
+    param([Parameter(Mandatory)][string]$RepoRoot,[Parameter(Mandatory)][string]$RunPath,[Parameter(Mandatory)][ValidateSet('Commit','Completion')][string]$Kind,[string]$CommitSha,[switch]$ResumeSummary)
     $result=@{schema_version='4.0.0';kind=$Kind;status='ERROR';reasons=@();run_id=$null;source_digest=$null;contract_hash=$null;input_digests=@{};legacy_semantics=$false}
     $lock=$null
     try {
+        if ($ResumeSummary -and $Kind -ne 'Completion') { throw 'RESUME_SUMMARY_REQUIRES_COMPLETION_OBSERVATION' }
         if($Kind -eq 'Commit'){$lock=Open-CFWriter $RunPath $RepoRoot}
         $read=Read-ControlFlowRun $RepoRoot $RunPath;$s=$read.state;$e=$read.evidence;$initial=$read.initial_snapshot
         $result.observed_revision=$s.revision;$result.observed_evidence_ref=$s.evidence_ref
@@ -207,7 +276,11 @@ function Test-ControlFlowGate {
             }
             if(-not $valid){$reasons.Add('CRITERION_UNCOVERED:'+$criterion.id)}
         }
-        if($contract.schema_version -ceq '4.0.0'){foreach($reason in @(Get-CFV4GateReasons $read $c $source $fresh $inputDigests)){$reasons.Add($reason)}}
+        $artifacts=$null
+        if($contract.schema_version -ceq '4.0.0'){
+            $artifacts=Get-CFV4Artifacts $read $contract $inputDigests -Source $source
+            foreach($reason in @(Get-CFV4GateReasons $read $c $source $fresh $inputDigests $artifacts)){$reasons.Add($reason)}
+        }
         $blockers=Get-CFMap;foreach($event in $e.events){if($event.type -ceq 'blocker'){$blockers[$event.id]=$event.status}}
         foreach($id in $blockers.Keys){if($blockers[$id] -eq 'OPEN'){$reasons.Add('OPEN_BLOCKER:'+$id)}}
         $current=Get-ControlFlowGitSnapshot $RepoRoot $RunPath $s.binding.session_id
@@ -287,7 +360,19 @@ function Test-ControlFlowGate {
         }
         $result.input_digests=$inputDigests
         $result.reasons=@($reasons);$result.status=if($reasons.Count -eq 0){'PASS'}else{'FAIL'}
-    }catch{$result.status='ERROR';$result.reasons=@('UNVERIFIABLE');$result.error=$_.Exception.Message}
+        if($ResumeSummary){
+            $latestState=(Read-CFRunHeader $RepoRoot $RunPath $s.binding.session_id).state
+            $latestInterrupt=Read-CFPendingInterrupt $RunPath $latestState
+            $observedInterrupt=$read.pending_interrupt
+            if($latestState.revision -ne $s.revision -or $latestState.evidence_ref.sha256 -cne $s.evidence_ref.sha256 -or $latestState.evidence_ref.path -cne $s.evidence_ref.path -or
+                ${latestInterrupt}?['interrupt_id'] -cne ${observedInterrupt}?['interrupt_id'] -or
+                (Read-ControlFlowContract $s.contract_path).digest -cne $c.digest){throw 'RESUME_OBSERVATION_CHANGED'}
+            $result.resume_summary=New-CFResumeSummary $read $c $artifacts $source $result
+        }
+    }catch{
+        $result.status='ERROR';$result.error=$_.Exception.Message
+        $result.reasons=@(if($ResumeSummary -and $result.error -ceq 'RESUME_OBSERVATION_CHANGED'){'RESUME_OBSERVATION_CHANGED'}else{'UNVERIFIABLE'})
+    }
     finally{if($lock){$lock.Dispose()}}
     return $result
 }

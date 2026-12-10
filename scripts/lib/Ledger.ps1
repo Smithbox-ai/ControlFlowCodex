@@ -650,6 +650,7 @@ function Read-CFQualityReportBytes {
             }elseif($null -ne $Scope -and @($Scope).Count -gt 0){throw 'MUTATION_REPOSITORY_REQUIRED'}
             $counts=@{};$count=0
             foreach($f in $report.files.Values){
+                if($f -isnot [Collections.IDictionary] -or -not $f.ContainsKey('mutants') -or $f.mutants -isnot [array]){throw 'INVALID_MUTATION_REPORT'}
                 $seen=Get-CFMap
                 foreach($m in $f.mutants){
                     if($seen.ContainsKey($m.id)){throw 'DUPLICATE_MUTANT'};$seen[$m.id]=$true
@@ -677,8 +678,10 @@ function Read-CFQualityReportBytes {
         function CountAttr($Node,[string]$Name){$n=0;if(-not [int]::TryParse($Node.GetAttribute($Name),[ref]$n) -or $n -lt 0){throw 'INVALID_REPORT_COUNT'};return $n}
         if($Format -ceq 'junit'){
             # XML attributes/children such as name shadow CLR properties in PowerShell.
-            if($root.get_Name() -cne 'testsuite'){throw 'UNSUPPORTED_JUNIT_SHAPE'}
-            $cases=@($root.SelectNodes('./testcase'));$total=CountAttr $root tests;$fail=CountAttr $root failures;$errors=CountAttr $root errors;$skipped=CountAttr $root skipped
+            if($root.get_Name() -cne 'testsuite' -or $root.SelectSingleNode(".//*[local-name()='testsuite' or local-name()='testsuites']")){throw 'UNSUPPORTED_JUNIT_SHAPE'}
+            $cases=@($root.SelectNodes('./testcase'))
+            if($cases.Count -ne $root.SelectNodes(".//*[local-name()='testcase']").Count){throw 'UNSUPPORTED_JUNIT_SHAPE'}
+            $total=CountAttr $root tests;$fail=CountAttr $root failures;$errors=CountAttr $root errors;$skipped=CountAttr $root skipped
             if($root.HasAttribute('disabled') -and (CountAttr $root disabled) -gt 0){throw 'UNSUPPORTED_JUNIT_DISABLED'}
             foreach($case in $cases){
                 if($case.HasAttribute('status') -and $case.GetAttribute('status') -cne 'run'){throw 'UNSUPPORTED_JUNIT_STATUS'}

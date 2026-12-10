@@ -72,6 +72,17 @@ CLI/Desktop callback evidence must record the enabled definition, callback event
 session binding, native continuation, lawful stop, and interruption behavior.
 An E2E run using manual fallback is not proof of automatic Stop enforcement.
 
+For host acceptance, retain the archive checksum and file inventory, and
+compare them with the actual installed package tree. Record the exact host kind
+and build, flavor and the trust status shown by that host. After the operator's
+native trust review, observe SessionStart and Stop on the same disposable
+session and bound run. Record their outcomes separately, including a lawful
+incomplete Stop. Treat a changed archive, installed tree or build as requiring
+fresh verification. Package-side `callbacks=NOT_RUN` remains an archive fact.
+The explicit storage smoke checks disposable state separately. The development
+collector in [evals](../evals/V4-ADAPTER.md) records bounded metadata and leaves
+callback provenance unverified.
+
 ## Plan Mode
 
 Start and save the run outside native Plan Mode. For an active run, record an

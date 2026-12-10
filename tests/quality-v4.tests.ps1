@@ -17,6 +17,8 @@ File $r 'report.xml' '<wrong name="testsuite" tests="1" failures="0" errors="0" 
 Assert ((Read-ControlFlowQualityReport $p junit).status -ceq 'ERROR') 'JUnitNameAttributeCannotSpoofRoot'
 File $r 'report.xml' '<testsuite tests="1" failures="1" errors="0" skipped="0"><testcase name="one"><failure/></testcase></testsuite>'
 Assert ((Read-ControlFlowQualityReport $p junit).status -ceq 'FAIL') 'ReportFailureOverridesExitZero'
+File $r 'report.xml' '<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase name="direct-pass"/><testsuite tests="1" failures="1" errors="0" skipped="0"><testcase name="nested-failure"><failure/></testcase></testsuite></testsuite>'
+Assert ((Read-ControlFlowQualityReport $p junit).status -ceq 'ERROR') 'NestedJUnitSuiteCannotHideFailure'
 foreach($attributes in @('disabled="1"','')){
     File $r 'report.xml' ('<testsuite tests="1" failures="0" errors="0" skipped="0" '+$attributes+'><testcase name="disabled" status="notrun" result="suppressed"/></testsuite>')
     Assert ((Read-ControlFlowQualityReport $p junit).status -ceq 'ERROR') 'JUnitNonexecutionCannotCountAsExecuted'
@@ -41,6 +43,12 @@ File $r 'report.xml' '<!DOCTYPE x [<!ENTITY e SYSTEM "file:///forbidden">]><test
 Assert ((Read-ControlFlowQualityReport $p junit).status -ceq 'ERROR') 'ReportExternalEntitiesRejected'
 File $r 'report.json' '{"schemaVersion":"1","thresholds":{"high":80,"low":60},"files":{"a.ps1":{"language":"powershell","source":"x","mutants":[{"id":"1","status":"Pending"}]}}}'
 Assert ((Read-ControlFlowQualityReport (Join-Path $r 'report.json') stryker-json).status -cne 'PASS') 'IncompleteMutationNotPass'
+$mutationReport=Join-Path $r 'report.json'
+File $r 'report.json' '{"schemaVersion":"1","thresholds":{"high":80,"low":60},"files":{"a.ps1":{"mutants":[{"id":"1","status":"Killed"}]}}}'
+$q=Read-ControlFlowQualityReport $mutationReport stryker-json
+Assert ($q.status -ceq 'PASS' -and $q.mutation_score -eq 100) 'ValidStrykerArrayStillPasses'
+File $r 'report.json' '{"schemaVersion":"1","thresholds":{"high":80,"low":60},"files":{"a.ps1":{"mutants":{"id":"1","status":"Killed"}}}}'
+Assert ((Read-ControlFlowQualityReport $mutationReport stryker-json).status -ceq 'ERROR') 'StrykerMutantsMustBeAnArray'
 Assert ((Read-ControlFlowQualityReport $p unknown).status -ceq 'UNSUPPORTED') 'UnknownReportNotInferredFromStdout'
 Write-Output "quality-v4: $script:Count assertions passed"
 }finally{RemoveFixture $r}

@@ -47,6 +47,15 @@ goal, baseline/scope, non-goals, constraints, user decisions, domain and risks.
 Policy includes fixed workflow/review requirements. Adding downstream commands
 alone does not change either. Changed goal/scope/design/policy requires new review.
 
+Use `scripts/explain-gate.ps1 -RepoRoot <repo> -RunPath <run> -ResumeSummary`
+for the next action after an interruption or context reload. Add `-Json` for
+the observed revision and source digest, pending decisions and checks, blocker
+IDs and current artifact references. Bounded lists include their total counts.
+The command observes the completion gate, with exit codes 0 for PASS, 1 for
+FAIL and 2 for an unverifiable observation. Read the indicated contract and
+refs for full details. A human wait still requires the bound decision and
+explicit resumption. SessionStart retains its short context and separate budget.
+
 The artifact event is `{type:"artifact", artifact:<phase-artifact-v1 envelope>}`.
 Schema defines exact typed payloads. Envelope contains schema_version 1.0.0,
 artifact_id (new 32hex), kind, increasing revision per kind/epoch, task_id, run_id,

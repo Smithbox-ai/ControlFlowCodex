@@ -86,3 +86,26 @@ pwsh -NoProfile -File ./tests/run-contract-tests.ps1
 These tests use fixture events and real isolated runtime receipts, never model
 trials or real native callbacks. They cannot demonstrate host hook trust,
 effective context isolation, comparative benefit, or production readiness.
+## Development observations
+
+`collect-hook-capability.ps1` accepts one UTF-8 JSON callback on stdin. Pass
+`-ArchivePath`, `-PackageRoot` for an exact extracted tree, `-Flavor`,
+`-HostKind CLI|Desktop` and `-HostVersion`. The version `1.0.0` record contains
+the declared host, archive and sorted file inventory hashes, packaged hook
+definition hash, timestamp, event and recognized native IDs. Unknown or invalid
+IDs and usage are `null`. The record omits prompts, transcripts, paths from the
+payload and arbitrary fields. With an explicit physical external
+`-RecordDirectory`, it writes a new record and emits an empty hook response.
+Each record has `callback=UNVERIFIED` and `completeness_verified=false`.
+Use the collector only in an explicitly selected development hook under existing
+host trust. The eval runner does not consume these records to authorize a trial.
+
+`measure-runtime.ps1 -RepoRoot <checkout>` times the SMALL fixture by default.
+Use `-Scenario` for tracked path counts, foreign work, history, a large untracked
+file, a slower check or their combined worst case. Use `-Operation` to select
+individual measurements. The JSON reports p50/p95/max for valid samples, error
+and timeout counts, source HEAD and runtime file hash, PowerShell and OS.
+Measure a clean pinned checkout for a baseline. Each cold hook measurement
+runs the PowerShell adapter directly with an isolated run; native dispatch and
+model calls are outside these measurements. Use the same scenarios and
+iterations for comparisons.

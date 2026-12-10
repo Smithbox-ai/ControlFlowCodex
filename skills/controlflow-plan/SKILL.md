@@ -84,6 +84,8 @@ uses explicit resume mode planning and preserves original foreign ownership.
 
 Include [operational verification](../controlflow/references/execution.md#operational-verification)
 in the QA baseline when startup or user-visible behavior materially changes.
+For suitable code changes, use [vertical test slices](../controlflow/references/execution.md#vertical-test-slices)
+and record each part's observable outcome in `readiness`.
 
 New code-judged QA plans require `payload.mutation_assessment`: choose
 run/skip/unsupported with the fields and bindings in

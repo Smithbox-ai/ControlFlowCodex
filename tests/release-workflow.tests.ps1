@@ -46,6 +46,11 @@ if (Test-Path -LiteralPath $releasePath -PathType Leaf) {
     $checks['Both contract suites must import the verified Pester package'] = $contractSteps.Count -eq 2 -and @($contractSteps | Where-Object { $_.Groups['code'].Value -notmatch 'Import-Module \(Join-Path \$env:RUNNER_TEMP ''Pester5/Pester.psd1''\) -Force\r?\n\s+\./tests/run-contract-tests.ps1 -UsePester' }).Count -eq 0
     $packageJob = [regex]::Match($release, '(?ms)^  package:\r?\n(?<job>.*)$').Groups['job'].Value
     $checks['Package checkout must retain credentials for ensure-release-tag git push'] = $packageJob -notmatch 'persist-credentials: false' -and $packageJob.Contains('scripts/ensure-release-tag.ps1')
+    $buildStart = $packageJob.IndexOf('      - name: Build package', [StringComparison]::Ordinal)
+    $beforeBuild = if ($buildStart -ge 0) { $packageJob.Substring(0,$buildStart) } else { '' }
+    foreach ($validation in @('./evals/run-e2e.ps1 -RepoRoot . -Suite Pilot -ValidateOnly','./evals/run-e2e.ps1 -RepoRoot . -Suite Release -ValidateOnly','./evals/run-risk-diagnostics.ps1 -RepoRoot . -ValidateOnly')) {
+        $checks["Release must require $validation before packaging"] = $beforeBuild -cmatch ([regex]::Escape($validation) + '\r?\n +if \(\$LASTEXITCODE -ne 0\) \{ throw ')
+    }
 
     $publish = [regex]::Match($release, '(?m)^      - name: Publish versioned archive[^\r\n]*\r?\n[\s\S]*?^        run: \|\r?\n(?<code>(?:^          [^\r\n]*(?:\r?\n|$))+)')
     Assert $publish.Success 'Release publication step is missing or cannot be tested'
