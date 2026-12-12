@@ -43,6 +43,17 @@ rejected by the V4 comparison rather than silently converted. Plugin functional
 validation and installation readiness are separate from these unmeasured
 comparative outcomes.
 
+## Checking the planning and review guidance
+
+Use the same source, fixture, model, effort and policy for each authorized
+pair. Keep review blind to the variant. Check whether a suitable existing
+helper was found, unchanged callers still work, and a reported defect can be
+reproduced. For an accepted limitation, check whether a concrete event would
+trigger a review. Record unknowns where evidence is missing. Compare these
+outcomes alongside the existing acceptance results and rework measurements.
+A smaller diff alone cannot establish improvement. Keep read-only audits
+separate from implementation trials. The execution block above still applies.
+
 Optional `New-E2EReviewMetrics` / `Measure-E2EReviewMetrics` track active human
 review, decision wait, re-entry, packet size, rework and lead time. They label
 manual/instrumented/missing sources, report sample counts and never impute zero.

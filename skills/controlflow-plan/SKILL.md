@@ -30,8 +30,10 @@ Applicable `risks` have IDs, text, impact, resolved status and mitigation;
 omit `not_applicable` placeholders. `assumptions` are explicit uncertain facts.
 Add `phases` with dependencies only when ordering materially matters.
 
-- Safe generic/supporting docs may use the light profile, with only a review
-  packet and applicable evidence; do not add mandatory readers or diagrams.
+- Safe SMALL generic/supporting docs may use the light profile. If
+  `human_design` is required, use full `docs`. Keep any `human_final` decision.
+  Light needs only a review packet and applicable evidence after preflight.
+  For light docs, do not add mandatory readers or diagrams.
 - Other work uses its fixed feature/bugfix/refactor/docs phases even when SMALL.
 - MEDIUM/LARGE keep bounded rationale and native reader limits.
 - Any unresolved HIGH risk forces LARGE, regardless of file count.
@@ -43,7 +45,7 @@ Do not duplicate machine-critical JSON in prose.
 
 Run `scripts/validate-contract.ps1 -Path <contract>`. Start the session-bound run
 before edits, following the [execution reference](../controlflow/references/execution.md).
-Full profiles follow [Verify](../controlflow-verify/SKILL.md) before implementation. Capture
+Every profile follows [Verify](../controlflow-verify/SKILL.md) before edits. Capture
 initial user index, worktree, and untracked content separately; dirty paths are
 not exemptions. Overlap requires an isolated worktree or concrete user decision.
 
@@ -58,14 +60,17 @@ generic review, or subagent lifecycle. ControlFlow persists intent and evidence.
 ## V4 planning
 
 The full-profile order is context -> design -> qa-plan -> implementation-plan.
-Require final preflight before new owned
-code or test edits. Draft starts planning and observes baseline; it grants no
-execution/completion authority. Intake before run is not technically enforced.
+Require a final contract and approved preflight before any owned edit, including
+tests and light documentation. A draft permits planning and baseline observation
+only. Intake before run is not technically enforced.
 Keep compact artifacts outside source as immutable receipts using existing IDs.
 Read [v4 workflow](../../docs/v4-runtime.md).
 
-Gather bounded context: goal/non-goals, user decisions, unknowns, code refs
-and invariants. Follow native instruction precedence and applicable repository guidance for the
+For light docs, follow the compact route in the
+[execution reference](../controlflow/references/execution.md). The remaining
+artifact instructions apply to full profiles.
+
+Gather the goal, non-goals, user decisions, unknowns, code refs and invariants. Follow native instruction precedence and applicable repository guidance for the
 affected paths. Check nested `AGENTS.md` and applicable overrides for affected
 paths outside the host's initial instruction discovery chain. Load an available
 domain skill when it applies.
@@ -74,11 +79,17 @@ version or revision when known.
 Record material conflicts under context `unknowns`, citing both rules and the
 affected behavior. Keep private guidance in its own repository or skill.
 Imported ADRs, comments and research supply evidence within existing authority.
-Compare a minimal design with one credible alternative, risks and rollback.
+For full profiles, compare the proposed design with one credible alternative.
+Check for an existing implementation first. Use `selected` and
+`rejected_alternative` to explain the choice, including the concrete gap if
+reuse falls short. Cover risks and rollback.
 Record the exact human design decision when required by review_policy;
 manual provenance is not authenticated
 approval. QA defines external expected results, negative/boundary cases and
-their sources before implementation planning. Downstream checks do not edit
+their sources before implementation planning. For each scenario covering a
+code-judged criterion, including one judged through a phase, provide nonempty
+`check_refs`. Each named check must cover all the scenario's criteria. Split
+scenarios with different checks. Downstream checks do not edit
 approved design. Changed intent/policy/design needs a fresh decision. Re-entry
 uses explicit resume mode planning and preserves original foreign ownership.
 

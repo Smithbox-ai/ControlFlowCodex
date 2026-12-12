@@ -179,21 +179,21 @@ function Assert-ControlFlowPackage([string]$SourceRoot, [string]$Version, [Valid
         if ($compat.name -cne 'controlflow-codex') { throw 'NativeLegacy is restricted to ControlFlowCodex' }
         if (Test-Path -LiteralPath (Join-Path $root 'plugin.json')) { throw 'NativeLegacy must not contain root AgentPlugin plugin.json' }
         Assert-ControlFlowTree $root
-        # Legacy discovery is recursive. Bound this flavor to the existing four
-        # skill entries and no MCP/apps capabilities, regardless of defaults.
+        # Recursive legacy discovery must expose only the listed direct skills.
+        # Keep MCP and apps disabled regardless of host defaults.
         foreach ($key in $compat.Keys) {
             if ($key -cnotin @('name','version','description','author','homepage','repository','license','keywords','skills','interface','hooks')) { throw "NativeLegacy does not allow manifest capability/key: $key" }
         }
         if (-not $compat.ContainsKey('hooks') -or $compat.hooks -cne './hooks/hooks.json') { throw 'NativeLegacy requires the existing hooks/hooks.json declaration' }
-        $wanted = @('controlflow','controlflow-plan','controlflow-review','controlflow-verify')
+        $wanted = @('controlflow','controlflow-audit','controlflow-plan','controlflow-review','controlflow-verify')
         $skillRoot = Join-Path $root 'skills'
         $actual = @(Get-ChildItem -LiteralPath $skillRoot -Directory -Force | ForEach-Object Name)
-        if (@(Compare-Object $wanted $actual -CaseSensitive).Count) { throw 'NativeLegacy requires exactly the four existing skill directories' }
+        if (@(Compare-Object $wanted $actual -CaseSensitive).Count) { throw 'NativeLegacy requires exactly the declared skill directories' }
         foreach ($extraRoot in @('commands','.codex-plugin/migrated-command-skills')) {
             if (Test-Path -LiteralPath (Join-Path $root $extraRoot)) { throw "NativeLegacy does not allow additional skill/command roots: $extraRoot" }
         }
         $skillFiles = @(Get-ChildItem -LiteralPath $root -File -Force -Recurse | Where-Object Name -IEQ 'SKILL.md')
-        if ($skillFiles.Count -ne 4) { throw 'NativeLegacy does not allow nested or extra SKILL.md entries' }
+        if ($skillFiles.Count -ne $wanted.Count) { throw 'NativeLegacy does not allow nested or extra SKILL.md entries' }
         foreach ($file in $skillFiles) {
             if ($file.Name -cne 'SKILL.md' -or $file.Directory.Parent.FullName -cne $skillRoot) { throw 'NativeLegacy requires direct skill entry paths' }
         }

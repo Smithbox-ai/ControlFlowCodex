@@ -120,6 +120,8 @@ try {
     Assert-Path (Join-Path $plug "skills/controlflow-plan/SKILL.md") "plan skill"
     Assert-Path (Join-Path $plug "skills/controlflow-verify/SKILL.md") "verify skill"
     Assert-Path (Join-Path $plug "skills/controlflow-review/SKILL.md") "review skill"
+    Assert-Path (Join-Path $plug "skills/controlflow-audit/SKILL.md") "read-only audit skill"
+    Assert-Path (Join-Path $plug "skills/controlflow-audit/agents/openai.yaml") "explicit audit policy"
     Assert-Path (Join-Path $plug "skills/controlflow/SKILL.md") "V4 entry skill"
     Assert-Path (Join-Path $plug "scripts/validate-contract.ps1") "V4 validator script"
     Assert-Path (Join-Path $plug "scripts/completion-gate.ps1") "V4 completion gate"

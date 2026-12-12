@@ -20,7 +20,7 @@ foreach($behavior in @('update_plan','pending','in_progress','completed','accept
     if($progress -notmatch [regex]::Escape($behavior)){throw "Native progress policy omits $behavior"}
 }
 if($text -notmatch 'update_plan' -or $text -notmatch 'progress.md'){throw 'Explicit entry does not reach native progress policy'}
-foreach($skill in @('controlflow-plan','controlflow-verify','controlflow-review')) {
+foreach($skill in @('controlflow-plan','controlflow-verify','controlflow-review','controlflow-audit')) {
     $manualYaml=Get-Content -LiteralPath (Join-Path $root "skills/$skill/agents/openai.yaml") -Raw
     if($manualYaml -notmatch [regex]::Escape('$controlflow-codex:'+$skill)){throw "Native manual default prompt uses an unresolved short alias: $skill"}
     $manual=Get-Content -LiteralPath (Join-Path $root "skills/$skill/SKILL.md") -Raw

@@ -15,6 +15,18 @@ try {
     Assert ($report.hooks.status -eq 'UNKNOWN') 'doctor does not infer hook trust or callbacks'
     Assert (-not [IO.Directory]::Exists($paths.root)) 'doctor does not create state'
     Assert ((Git $r @('status','--porcelain=v1','--untracked-files=all')) -ceq $before) 'doctor leaves repository unchanged'
+
+    $outside=Split-Path $paths.root -Parent
+    $noRepo=& $doctor -RepoRoot $outside -Json | ConvertFrom-Json -AsHashtable
+    Assert ($LASTEXITCODE -eq 2 -and $noRepo.repository.status -ceq 'ERROR' -and $noRepo.repository.detail -match 'GIT_WORKTREE_BOUNDARY_REQUIRED') 'missing Git repository is diagnosed at the repository stage'
+    Assert ($noRepo.storage.status -ceq 'NOT_RUN' -and $noRepo.storage.write -ceq 'NOT_RUN') 'Git failure does not imply a storage failure'
+    $savedRoot=$env:CONTROLFLOW_STATE_ROOT
+    try {
+        $env:CONTROLFLOW_STATE_ROOT='relative-root'
+        $invalidRoot=& $doctor -RepoRoot $r -Json | ConvertFrom-Json -AsHashtable
+        Assert ($LASTEXITCODE -eq 2 -and $invalidRoot.repository.status -ceq 'OK') 'valid repository remains verified when storage is invalid'
+        Assert ($invalidRoot.storage.status -ceq 'ERROR' -and $invalidRoot.storage.detail -match 'INVALID_STATE_ROOT' -and $invalidRoot.storage.write -ceq 'NOT_RUN') 'invalid storage is diagnosed separately'
+    } finally { $env:CONTROLFLOW_STATE_ROOT=$savedRoot }
     $smokeScript=Join-Path $script:CoreRoot 'scripts/smoke-host.ps1'
     $smoke=& $smokeScript -StorageOnly -Json | ConvertFrom-Json -AsHashtable
     Assert ($LASTEXITCODE -eq 0 -and $smoke.storage.write -ceq 'VERIFIED' -and $smoke.package.callback -ceq 'NOT_RUN') 'explicit smoke verifies only the disposable storage write'
@@ -38,13 +50,39 @@ try {
     $paused=& $explain -RepoRoot $r -RunPath $run.run_path -ResumeSummary -Json | ConvertFrom-Json -AsHashtable
     Assert ($LASTEXITCODE -eq 1 -and $paused.run_status -ceq 'PLAN_MODE' -and $paused.next_action -match 'explicit decision') 'lawful stop never recommends executing a check'
 
+    # A light task has no design or QA artifacts. It still needs authority to
+    # edit and an explicit final decision when the contract asks for one.
+    $lightPath=V4Contract $r final
+    $light=Get-Content -LiteralPath $lightPath -Raw | ConvertFrom-Json -AsHashtable
+    $light.work_type='docs'
+    $light.workflow=@{profile='light';required_artifacts=@('review-packet')}
+    $light.review_policy.human_design=$false
+    $light.review_policy.human_final=$true
+    [IO.File]::WriteAllText($lightPath,($light|ConvertTo-Json -Depth 40))
+    $lightRun=(Start-ControlFlowRun $r $lightPath -ManualFallback).run_path
+    $beforeApproval=& $explain -RepoRoot $r -RunPath $lightRun | Out-String
+    Assert ($LASTEXITCODE -eq 1 -and $beforeApproval -match 'V4_PREFLIGHT_MISSING_OR_STALE: Verify' -and $beforeApproval -notmatch 'Run and capture') 'preflight takes precedence over missing checks'
+    Update-ControlFlowRun $r $lightRun @{type='preflight';status='APPROVED'}|Out-Null
+    Capture-ControlFlowCheck $r $lightRun check-1|Out-Null
+    Update-ControlFlowRun $r $lightRun @{type='coverage';criterion_id='C1';check_ids=@('check-1')}|Out-Null
+    $packet=Artifact $r $lightRun review-packet
+    $decisionText=& $explain -RepoRoot $r -RunPath $lightRun | Out-String
+    Assert ($LASTEXITCODE -eq 1 -and $decisionText -match 'HUMAN_FINAL_REQUIRED: Obtain' -and $decisionText -notmatch 'qa-recheck') 'light asks for only the outstanding final decision'
+    ReviewArtifact $r $lightRun $packet human APPROVED manual final|Out-Null
+    Assert ((Test-ControlFlowGate $r $lightRun Completion).status -ceq 'PASS') 'light can finish after the required human decision'
+
     $contract=V4Contract $r
     $v4=Start-ControlFlowRun $r $contract -ManualFallback
     $context=Artifact $r $v4.run_path context
     $design=Artifact $r $v4.run_path design @($context)
     $draft=& $explain -RepoRoot $r -RunPath $v4.run_path -ResumeSummary -Json | ConvertFrom-Json -AsHashtable
     Assert ('design' -cin $draft.pending_decisions.items -and 'final' -cnotin $draft.pending_decisions.items) 'active draft reports only an available design decision'
+    $draftText=& $explain -RepoRoot $r -RunPath $v4.run_path | Out-String
+    Assert ($LASTEXITCODE -eq 1 -and $draftText -match 'DRAFT_CANNOT_COMPLETE: Finalize') 'V4 draft has an actionable explanation'
+    Assert ($draftText -notmatch 'Run and capture') 'draft advice does not request unauthorized execution'
     ReviewArtifact $r $v4.run_path $design human REJECTED | Out-Null
+    $stoppedText=& $explain -RepoRoot $r -RunPath $v4.run_path | Out-String
+    Assert ($LASTEXITCODE -eq 1 -and $stoppedText -match 'RUN_NOT_ACTIVE: Inspect' -and $stoppedText -notmatch 'Finalize the contract|Run and capture') 'a stopped draft prioritizes an explicit resume decision'
     $index=Join-Path $r '.git/index'
     [IO.File]::SetLastWriteTimeUtc((Join-Path $r 'foreign.txt'),[DateTime]::UtcNow.AddMinutes(-3))
     File $r 'owned.txt' 'changed source'

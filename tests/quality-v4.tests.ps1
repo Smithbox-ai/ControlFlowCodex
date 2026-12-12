@@ -3,6 +3,8 @@ LoadCore
 $r=NewFixture
 try {
 $p=Join-Path $r 'report.xml'
+$missing=Read-ControlFlowQualityReport $p junit
+Assert ($missing.status -ceq 'NOT_RUN' -and -not $missing.ContainsKey('error')) 'MissingSnapshotIsNotAParserError'
 File $r 'report.xml' '<testsuite tests="0" failures="0" errors="0" skipped="0"/>'
 $q=Read-ControlFlowQualityReport $p junit
 Assert ($q.status -ceq 'FAIL' -and $q.executed_tests -eq 0) 'ZeroTestsDoNotSatisfyScenario'

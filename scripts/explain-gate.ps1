@@ -36,9 +36,17 @@ if($r.status -eq 'PASS') {
     Write-Output 'Current recorded evidence satisfies the completion gate. This does not verify inputs that were not recorded or the semantic truth of assessments.'
     exit 0
 }
+# Preserve every reason but give one actionable prerequisite before check-level advice.
+$blocked=if('RUN_NOT_ACTIVE' -cin $r.reasons){'RUN_NOT_ACTIVE'}
+         elseif('DRAFT_CANNOT_COMPLETE' -cin $r.reasons){'DRAFT_CANNOT_COMPLETE'}
+         elseif('V4_PREFLIGHT_MISSING_OR_STALE' -cin $r.reasons){'V4_PREFLIGHT_MISSING_OR_STALE'}
 foreach($reason in $r.reasons) {
+    if($blocked -and $reason -cne $blocked){Write-Output $reason;continue}
     $code=($reason -split ':',2)[0]
     $action=switch -Regex ($code) {
+        '^RUN_NOT_ACTIVE$' {'Inspect the recorded stop with -ResumeSummary. Resume only with an explicit user decision.';break}
+        '^DRAFT_CANNOT_COMPLETE$' {'Finalize the contract and pass preflight before editing or running checks.';break}
+        '^V4_PREFLIGHT_MISSING_OR_STALE$' {'Verify planning artifacts and decisions, then record preflight for the current final contract.';break}
         '^CHECK_MISSING$' {'Run and capture the declared check.';break}
         '^CHECK_FAILED$' {'Inspect the captured output, fix the failure, then run the check again.';break}
         '^CHECK_STALE$' {'Run the declared check again against the current inputs.';break}
@@ -46,7 +54,13 @@ foreach($reason in $r.reasons) {
         '^(PREFLIGHT|REVIEW)_MISSING$' {'Obtain and record the required assessment.';break}
         '^(PREFLIGHT|REVIEW)_STALE$' {'Repeat and record the assessment against the current contract and source.';break}
         '^OPEN_BLOCKER$' {'Resolve or explicitly retain the blocker before completion.';break}
-        '^RUN_NOT_ACTIVE$' {'Inspect the run state; resume an interrupted or blocked run only with an explicit user decision.';break}
+        '^(ARTIFACT_MISSING_OR_STALE|ARTIFACT_SOURCE_STALE)$' {'Refresh the named artifact and its prerequisites for the current source.';break}
+        '^QA_CAPTURE_MISSING_OR_STALE$' {'Recapture the named check before QA recheck.';break}
+        '^HUMAN_DESIGN_REQUIRED$' {'Obtain the human decision for the current design.';break}
+        '^HUMAN_FINAL_REQUIRED$' {'Obtain the final human decision on the current review packet.';break}
+        '^JUDGE_MISSING$' {'Record the named judge decision on the current packet for this target.';break}
+        '^CODE_JUDGE_MISSING$' {'Capture the declared checks for this target and record criterion coverage.';break}
+        '^OPEN_PACKET_DECISIONS$' {'Resolve the outstanding decisions and refresh the review packet.';break}
         '^UNVERIFIABLE$' {'Inspect the error and restore trustworthy observations before retrying.';break}
         default {'Inspect the reason and the current contract and evidence before retrying.'}
     }

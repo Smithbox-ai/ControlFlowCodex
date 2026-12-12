@@ -28,6 +28,8 @@ $plan = Read-Skill "skills/controlflow-plan/SKILL.md"
 $verify = Read-Skill "skills/controlflow-verify/SKILL.md"
 $review = Read-Skill "skills/controlflow-review/SKILL.md"
 $entry = Read-Skill "skills/controlflow/SKILL.md"
+$audit = Read-Skill "skills/controlflow-audit/SKILL.md"
+$auditYaml = Read-Skill "skills/controlflow-audit/agents/openai.yaml"
 $execution = Read-Skill "skills/controlflow/references/execution.md"
 $progress = Read-Skill "skills/controlflow/references/progress.md"
 $reviewReference = Read-Skill "skills/controlflow/references/review.md"
@@ -129,6 +131,24 @@ Assert-Contains $execution 'Light docs follow their packet/applicable-evidence p
 Assert-Contains $verify 'zero shipped subagents' 'no new verifier agent requirement'
 Assert-Contains $review 'reuse native `/review` findings' 'native generic review ownership and reuse'
 Assert-Contains $review 'a specific reviewer or review mode' 'the contract controls independent reviewer requirements'
+# Light docs still need authority to edit, but have no design or QA phase.
+Assert-Contains $execution 'Before any edit, including light docs' 'preflight applies to documentation edits'
+Assert-Contains $plan 'human_design' 'design decisions select the full docs route'
+Assert-Contains $verify 'Light docs skip the four planning artifacts' 'light preflight respects the selected profile'
+Assert-Contains $review 'Light docs omit qa-recheck' 'review respects the light packet'
+Assert-Contains $verify 'check_refs' 'verify checks scenario to command bindings'
+Assert-Contains $execution 'installed dependencies' 'look for existing solutions before adding code'
+Assert-Contains $plan 'rejected_alternative' 'record a concrete reuse decision in the design'
+Assert-Contains $review 'all affected callers' 'review the consumers of changed behavior'
+Assert-Contains $review 'smallest correction' 'findings include a repair'
+Assert-Contains $review 'trigger for revisiting' 'record when a deliberate limit matters'
+
+foreach ($signal in @('$controlflow-codex:controlflow-audit','read-only','entry points','reproduce','unexamined','do not start a run')) {
+    Assert-Contains $audit $signal "audit scope and evidence: $signal"
+}
+Assert-Contains $auditYaml 'allow_implicit_invocation: false' 'audit requires explicit activation'
+Assert-NotContains $entry 'controlflow-audit' 'the main skill does not load a repository audit'
+
 
 # --- code documentation and comment language ---
 Assert-Contains $execution 'Add or update XML documentation for new or materially changed APIs' 'XML documentation scope'

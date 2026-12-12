@@ -140,7 +140,7 @@ function Read-E2EV4RuntimeReceipt {
         $answer.decisions=@($read.evidence.events|Where-Object {$_.type -ceq 'phase_review' -and $_.judge -ceq 'human'}|ForEach-Object {@{target_id=$_.target_id;verdict=$_.verdict;assurance=$_.assurance;artifact_ref=$_.artifact_ref}})
         $answer.plugin_sha256=$b.plugin_sha256;$answer.state_sha256=$stateHash;$answer.evidence_ref=$s.evidence_ref
     }catch{$answer.integrity_verified=$false;$answer.workflow_complete=$false;$answer.reason=$_.Exception.Message}
-    finally{[Environment]::SetEnvironmentVariable('CONTROLFLOW_STATE_ROOT',$prior)}
+    finally{$env:CONTROLFLOW_STATE_ROOT=$prior}
     return $answer
 }
 function New-E2EProtocolBlockedResult {

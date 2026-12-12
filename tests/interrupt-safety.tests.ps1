@@ -75,9 +75,14 @@ try {
         Throws {& $module {param($p) Read-CFMutableText $p} $target} 'mutable JSON rejects malformed UTF8 instead of replacing bytes'
     }
     Test-InterruptSafety 'run readers require explicitly absolute run paths' {
-        $processDirectory=[Environment]::CurrentDirectory;$relative=[IO.Path]::GetFileName($path);$failure=$null
+        # The run directory can exceed the Windows limit for the process cwd.
+        # Resolve the same run relative to the shorter fixture root instead.
+        $processDirectory=[Environment]::CurrentDirectory
+        $relative=[IO.Path]::GetRelativePath($script:TestStateRoot,$path)
+        $failure=$null
         try {
-            [Environment]::CurrentDirectory=[IO.Path]::GetDirectoryName($path)
+            [Environment]::CurrentDirectory=$script:TestStateRoot
+            Assert ([IO.Path]::GetFullPath($relative) -ceq $path) 'relative fixture points to the existing run'
             try {Read-ControlFlowRun $r $relative $session|Out-Null}catch{$failure=$_}
         }finally{[Environment]::CurrentDirectory=$processDirectory}
         Assert ($null -ne $failure -and $failure.Exception.Message -match 'INVALID_RUN_PATH') 'relative spelling cannot bypass run storage absolute-path policy'

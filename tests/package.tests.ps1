@@ -27,7 +27,7 @@ try {
     Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $temp 'extracted')
     $extracted = Join-Path $temp 'extracted/controlflow-codex'
     foreach($relative in @('evals/e2e-protocol.ps1','evals/V4-ADAPTER.md','tests/e2e-v4-adapter.tests.ps1','tests/e2e-v4-cli.tests.ps1')){Assert (Test-Path -LiteralPath (Join-Path $extracted $relative) -PathType Leaf) "Extracted package lost V4 adapter: $relative"}
-    foreach ($file in @('plugin.json', '.codex-plugin/plugin.json', 'schemas/compat/plan-meta-v3.schema.json', 'plans/examples/small-v4.meta.json', 'scripts/validate-contract.ps1', 'scripts/get-storage-paths.ps1', 'scripts/lib/Storage.ps1', 'scripts/install.ps1', 'scripts/ControlFlow.Package.psm1', 'docs/release.md','schemas/plan-meta-v4.schema.json','schemas/phase-artifact-v1.schema.json','plans/templates/plan.meta.v4.json','docs/v4-runtime.md','docs/architecture-policy.md','docs/migration-v4.md')) {
+    foreach ($file in @('plugin.json', '.codex-plugin/plugin.json', 'schemas/compat/plan-meta-v3.schema.json', 'plans/examples/small-v4.meta.json', 'scripts/validate-contract.ps1', 'scripts/get-storage-paths.ps1', 'scripts/lib/Storage.ps1', 'scripts/lib/Artifacts.ps1', 'scripts/lib/Checks.ps1', 'scripts/lib/QualityReports.ps1', 'scripts/lib/Workflow.ps1', 'scripts/install.ps1', 'scripts/ControlFlow.Package.psm1', 'docs/release.md','schemas/plan-meta-v4.schema.json','schemas/phase-artifact-v1.schema.json','plans/templates/plan.meta.v4.json','docs/v4-runtime.md','docs/architecture-policy.md','docs/migration-v4.md','skills/controlflow-audit/SKILL.md','skills/controlflow-audit/agents/openai.yaml')) {
         Assert (Test-Path -LiteralPath (Join-Path $extracted $file) -PathType Leaf) "Extracted package lost nested file: $file"
     }
     $portable = Get-Content (Join-Path $extracted 'plugin.json') -Raw | ConvertFrom-Json
@@ -36,6 +36,18 @@ try {
     Assert ($portable.extensions.'com.openai'.interface.displayName -eq $compat.interface.displayName) 'Portable manifest lacks the OpenAI interface extension'
     Assert (-not (Test-Path -LiteralPath (Join-Path $extracted '.git'))) 'Package contains Git working state'
     Assert-NoObsolete $extracted 'Extracted ZIP'
+    $expectedCommands=@(
+        'Capture-ControlFlowCheck','Get-ControlFlowActiveRun','Get-ControlFlowChangedPaths',
+        'Get-ControlFlowClassification','Get-ControlFlowGitSnapshot','Get-ControlFlowPlanningContext',
+        'Get-ControlFlowSourceDigest','Get-ControlFlowStoragePaths','Read-ControlFlowContract',
+        'Read-ControlFlowQualityReport','Read-ControlFlowRun','Request-ControlFlowInterrupt',
+        'Start-ControlFlowRun','Test-ControlFlowGate','Test-ControlFlowScope','Update-ControlFlowRun'
+    )
+    $core=Import-Module (Join-Path $extracted 'scripts/ControlFlow.Core.psm1') -PassThru -DisableNameChecking
+    try {
+        $difference=@(Compare-Object $expectedCommands @($core.ExportedCommands.Keys) -CaseSensitive)
+        Assert ($difference.Count -eq 0) "Unexpected public commands in packaged core: $($difference.InputObject -join ', ')"
+    } finally { Remove-Module -ModuleInfo $core }
     & (Join-Path $extracted 'scripts/validate-contract.ps1') -Path (Join-Path $extracted 'plans/examples/small-v4.meta.json') | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Extracted V4 draft example failed validation' }
     $installHome = Join-Path $temp 'home'

@@ -9,7 +9,7 @@ preserve existing user work, and resume without treating missing checks as done.
 Native Codex owns tools, sandboxing, permission decisions, execution, review,
 and agent lifecycle. ControlFlow does not add a second orchestrator.
 
-**Package `4.0.0-rc.4` is a candidate. V4 is the default for every new run.**
+**Package `4.0.0-rc.5` is a candidate. V4 is the default for every new run.**
 New contracts use schema/runtime `4.0.0`. Existing V3 runs remain readable and
 retain their original rules, visibly marked `legacy_semantics`; they are not
 upgraded in place. New V3 runs, templates and examples are no longer offered.
@@ -50,7 +50,9 @@ For a feature, the route is:
 The six compact artifact kinds are `context`, `design`, `qa-plan`,
 `implementation-plan`, `qa-recheck` and `review-packet`. They are immutable JSON
 receipts in external state, not six mandatory repository documents. The safe
-`light` docs route requires only its review packet and applicable check evidence.
+`light` docs route still needs a final contract and approved preflight before
+edits. Its only phase artifact is the review packet. Keep the applicable
+checks and any required final human decision. Use full `docs` for design review.
 See [V4 interfaces and payloads](docs/v4-runtime.md).
 
 ## Use
@@ -153,8 +155,29 @@ incomplete. Hosts without that tool receive honest textual progress. The native
 TODO reflects work status; captured evidence and completion gates still decide
 delivery. See [the progress policy](skills/controlflow/references/progress.md).
 
-The three manual skills remain explicit: `$controlflow-codex:controlflow-plan`,
-`$controlflow-codex:controlflow-verify`, and `$controlflow-codex:controlflow-review`.
+Choose an explicit skill for the question at hand.
+
+| Skill | When to use it |
+| --- | --- |
+| `$controlflow-codex:controlflow-plan` | Persist an accepted plan and its checks. |
+| `$controlflow-codex:controlflow-verify` | Check whether the plan is ready for implementation. |
+| `$controlflow-codex:controlflow-review` | Compare the implemented change with its approved contract. |
+| `$controlflow-codex:controlflow-audit` | Inspect a project or subsystem without starting a run or editing files. |
+
+For a [read-only audit](skills/controlflow-audit/SKILL.md), specify a scope
+and a question. No saved task is needed.
+
+```text
+$controlflow-codex:controlflow-audit Trace the documentation workflow from
+classification to completion. Rank any inconsistencies and suggest checks.
+```
+
+Planning now looks for reusable project code, platform features and installed
+dependencies. Review traces affected callers, connects each finding to a
+reproducing case and records when a deliberate limitation should be revisited.
+These practices draw on [Ponytail](https://github.com/DietrichGebert/ponytail/tree/4b36f09c2754e7663f93afe1ee8b79b684e59356/skills).
+ControlFlow uses its own instructions and existing runtime.
+
 Reuse native planning and review on hosts that provide them. Save the ControlFlow
 contract after leaving native Plan Mode, and reuse native review findings for the
 current candidate. See [the execution reference](skills/controlflow/references/execution.md).
@@ -333,7 +356,7 @@ not a universal threshold or a substitute for architectural review.
 | --- | --- |
 | Implemented | V4 new-run default, fixed phase ordering, immutable bindings, planning re-entry, manual decision provenance, quality/report handling and evidence-based completion; existing V3 runs retain marked legacy semantics. |
 | Functional validation | Consult the candidate's accompanying validation report for exact source/package hashes, platform and tool versions, actual results and unresolved checks. A rebuilt ZIP requires its own byte binding. |
-| Native host verification | Installation, enablement, exact hook trust and real callbacks are separate observations. Historical callback evidence does not verify rebuilt rc.2 bytes or another host. |
+| Native host verification | Installation, enablement, exact hook trust and real callbacks are separate observations. Historical callback evidence does not verify rebuilt candidate bytes or another host. |
 | Comparative and stable limits | Paired execution remains blocked without supported provenance, context, isolation and complete child accounting. Deterministic checks alone establish neither comparative benefit nor production readiness. Stable publication remains guarded by the verified release-evidence protocol requirement. |
 
 Human decisions use visible **manual assurance**: they record supplied provenance

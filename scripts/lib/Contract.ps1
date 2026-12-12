@@ -115,6 +115,9 @@ function Assert-CFV4Contract($Contract) {
     if($Contract.workflow.profile -cne 'light' -and $Contract.workflow.profile -cne $Contract.work_type){throw 'WORKFLOW_WORK_TYPE_MISMATCH'}
     $risks=if($Contract.ContainsKey('risks')){@($Contract.risks)}else{@()};$high=@($risks|Where-Object {$_.impact -ceq 'HIGH'}).Count -gt 0
     if($Contract.workflow.profile -ceq 'light' -and ($Contract.work_type -cne 'docs' -or $Contract.tier -cne 'SMALL' -or $Contract.domain.classification -notin @('generic','supporting') -or $high)){throw 'LIGHT_ROUTE_UNSAFE'}
+    if($Contract.workflow.profile -ceq 'light' -and $Contract.review_policy.human_design){
+        throw 'LIGHT_DESIGN_REQUIRES_DOCS: select the full docs workflow for human design review'
+    }
     if(($Contract.domain.classification -in @('core','unknown') -or $high) -and (-not $Contract.review_policy.human_design -or -not $Contract.review_policy.human_final)){throw 'DOMAIN_DOES_NOT_LOWER_RISK'}
     if($Contract.work_type -ceq 'feature' -and -not $Contract.review_policy.human_design){throw 'HUMAN_DESIGN_REQUIRED'}
     $targets=@($Contract.criteria|ForEach-Object {$_.id});if($Contract.ContainsKey('phases')){$targets+=@($Contract.phases|ForEach-Object {$_.id})};$seen=Get-CFMap
@@ -137,6 +140,26 @@ function Assert-CFV4Contract($Contract) {
         if($Contract.contract_status -ceq 'final' -and $profile.kind -ceq 'mutation' -and $profile.required -and $profile.capability -ceq 'available'){
             foreach($check in $Contract.checks|Where-Object {$_.id -cin $profile.check_ids}){
                 if($check.ContainsKey('report') -and $check.report.format -ceq 'stryker-json' -and (-not $check.report.ContainsKey('minimum_score') -or $check.report.minimum_score -le 0)){throw 'REQUIRED_MUTATION_MINIMUM_SCORE_REQUIRED'}
+            }
+        }
+    }
+}
+function Assert-CFV4QAScenarios($Contract,$Scenarios) {
+    $ids=Get-CFMap
+    foreach($scenario in $Scenarios){
+        if($ids.ContainsKey($scenario.id)){throw 'DUPLICATE_SCENARIO'}
+        $ids[$scenario.id]=$true
+        foreach($id in $scenario.criterion_refs){
+            if($id -cnotin @($Contract.criteria | ForEach-Object {$_.id})){throw 'INVALID_QA_CRITERION'}
+            if($scenario.check_refs.Count -eq 0 -and (Test-CFV4CodeCriterion $Contract $id)){
+                throw 'CODE_SCENARIO_CHECK_REQUIRED'
+            }
+        }
+        foreach($checkId in $scenario.check_refs){
+            $matchesForCheck=@($Contract.checks | Where-Object {$_.id -ceq $checkId})
+            if($matchesForCheck.Count -ne 1){throw 'INVALID_QA_CHECK'}
+            foreach($id in $scenario.criterion_refs){
+                if($id -cnotin $matchesForCheck[0].criteria){throw 'QA_CHECK_CRITERION_MISMATCH'}
             }
         }
     }

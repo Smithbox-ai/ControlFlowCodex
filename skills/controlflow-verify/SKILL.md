@@ -17,8 +17,8 @@ native TODO status is not approval or evidence.
 
 Read the canonical `plan.meta.json`; compact artifacts need no duplicate Markdown.
 For schema 4.0.0 use `scripts/validate-contract.ps1 -Path <contract>`, then the
-six questions below. Full profiles require final contract/artifacts and APPROVED
-preflight before owned code or test edits, including SMALL features.
+six questions below. Every profile needs a final contract and APPROVED preflight
+before edits, including light documentation and SMALL features.
 Write the review rationale inside the active run directory and record
 `{"type":"preflight","status":"APPROVED"}` through `scripts/update-run.ps1`
 with explicit RepoRoot, RunPath, and EventPath. Runtime binds the approval to
@@ -76,7 +76,7 @@ edits. When a governing source changes, check its current applicable rules
 before reusing an approval. Re-enter planning for a material change in required
 behavior or authority. Use the native path for external approval or permission.
 
-For new code-judged QA, validate the `mutation_assessment` decision, its risk
+For full profiles with code judges, validate the QA `mutation_assessment`, its risk
 rationale, bounded method and scenario/check bindings against
 [test sensitivity](../controlflow/references/evidence.md#test-sensitivity).
 Require a planned bugfix regression that fails on the old defect and passes on
@@ -125,10 +125,13 @@ decision. The host owns approvals, sandboxing, retries and subagent lifecycle.
 
 ## V4 preflight
 
-For v4, first validate schema, IDs, exact inputs, epoch and bindings, then review
-meaning. Require final declarations, context/design/QA/implementation artifacts
-and the exact human design decision when required by review_policy before
-preflight. Local human receipts are manual
+Validate schema, IDs, exact inputs, epoch and bindings, then review meaning.
+Light docs skip the four planning artifacts and retain the final preflight.
+For full profiles require context, design, QA and implementation plans, plus the
+exact human design decision when required. Recheck each scenario against final
+phase membership. If any criterion has a code judge, `check_refs` must name
+at least one declared check. Each check must cover every criterion in that
+scenario. Human-only scenarios can have an empty list. Local human receipts are manual
 provenance; verified assurance blocks without a tested trusted source. Neither
 human=true, hashes, serverRequest/resolved nor timeout proves human approval.
 HUMAN_WAIT is a lawful incomplete stop, with no automatic continuation. Missing

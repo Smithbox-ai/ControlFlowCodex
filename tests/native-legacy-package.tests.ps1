@@ -34,6 +34,11 @@ try{
  Check ($receipt.archive_sha256 -ceq (Get-FileHash -LiteralPath $zip).Hash.ToLowerInvariant()) 'Flavor provenance has wrong ZIP digest'
  Check ((Bytes (Join-Path $repo 'plugin.json')) -ceq $rootBefore -and (Bytes (Join-Path $repo 'scripts/package-inventory.json')) -ceq $inventoryBefore) 'Packaging modified canonical manifest/inventory'
  if($Group -in @('All','Package')){
+  $audit=Join-Path $legacy 'skills/controlflow-audit/SKILL.md'
+  $auditBytes=[IO.File]::ReadAllBytes($audit)
+  [IO.File]::Delete($audit)
+  try {Reject {Assert-ControlFlowPackage $legacy -Flavor NativeLegacy} 'NativeLegacy accepted a missing audit skill'}
+  finally {[IO.File]::WriteAllBytes($audit,$auditBytes)}
   foreach($p in @('skills/controlflow/nested/SKILL.md','skills/unexpected/SKILL.md','.codex-plugin/migrated-command-skills/extra/SKILL.md','commands/extra.md','mcp.json','.mcp.json','.mcp.json5','.codex-plugin/mcp.json','hooks/mcp.json','.app.json')){
    $injected=Join-Path $legacy $p;New-Item -ItemType Directory -Path (Split-Path $injected -Parent) -Force|Out-Null
    Set-Content -LiteralPath $injected '{}'

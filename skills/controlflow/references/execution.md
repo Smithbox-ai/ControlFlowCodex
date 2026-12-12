@@ -49,11 +49,12 @@ so the hook cannot always detect the mode switch. See [hook behavior](../../../d
    untrusted. Keep the returned `run_path`. External V2/V3 contracts require a
    new V4 draft. Existing V3 runs keep their marked legacy semantics.
 4. For full profiles, save context/design, obtain required human design decisions,
-   then save the QA baseline before the implementation plan. Finalize declarations,
-   follow [Verify](../../controlflow-verify/SKILL.md), and record approved preflight
-   through `update-run.ps1` before owned code or test edits. A draft cannot
-   authorize edits. Repair/replan when rejected. Light docs follow their
-   packet/applicable-evidence path.
+   then save the QA baseline before the implementation plan. Light docs follow their
+   packet/applicable-evidence path and skip these four artifacts.
+   Before any edit, including light docs, finalize the contract, follow
+   [Verify](../../controlflow-verify/SKILL.md) and record approved preflight
+   through `update-run.ps1`. A draft cannot authorize edits. Repair or replan
+   when rejected.
    One writer implements using [proportional implementation](#proportional-implementation);
    readers only answer bounded questions. Count all usage.
 5. Execute each declared check through
@@ -64,9 +65,10 @@ so the hook cannot always detect the mode switch. See [hook behavior](../../../d
    for failures and recapture stale checks.
 6. Reuse native review findings for the same candidate when available, repair
    findings, and follow [Review](../../controlflow-review/SKILL.md) for conformance.
-   Save QA recheck and a current review packet, then obtain every required
-   code/agent/human judge. Re-enter planning for a requirement change and keep
-   the original QA outcomes when repairing a defect.
+   For full profiles, save the QA recheck. For every profile, save a current
+   review packet and obtain every required code, agent and human judgment.
+   Re-enter planning for a requirement change. Preserve the original QA
+   expectations when repairing a defect.
 7. Run `completion-gate.ps1 -RepoRoot <repo> -RunPath <run>` before final claims.
    When commit is required, first run `commit-gate.ps1` and inspect its concrete
    candidate parent/tree/owned paths. Use native selective commit of those exact
@@ -143,6 +145,12 @@ Prefer the smallest coherent implementation satisfying accepted requirements
 and fitting existing repository architecture. Smallest means cohesive, not
 fewest lines; a focused module can be better than growing an unrelated god-file.
 
+- Trace the affected callers, tests and configuration before choosing a fix.
+  Look first for a suitable project helper, then platform or standard library
+  support, then installed dependencies. Add code only for the remaining gap.
+  Check edge cases and retain validation, error handling and accessibility.
+  When several callers share a defect, fix the shared cause and test the
+  affected behavior through its public entry point.
 - Follow repository conventions. Refactor adjacent code for correctness, safety,
   or a materially simpler accepted solution; avoid unrelated refactoring.
   Consider removing obsolete code or indirection before adding another layer.

@@ -74,7 +74,11 @@ try {
   [IO.File]::WriteAllText($paths.contract_path,($foreign|ConvertTo-Json -Depth 40))
   Assert (-not (Read-E2EV4RuntimeReceipt -Treatment $t -ThreadId $id).integrity_verified) 'ContractTaskCannotEscapeTreatmentBinding'
   [IO.File]::WriteAllBytes($paths.contract_path,$contractBytes)
-  $wrong=Read-E2EV4RuntimeReceipt -Treatment $t -ThreadId '22222222-2222-7222-8222-222222222222'
+  $env:CONTROLFLOW_STATE_ROOT=$null
+  try {
+   $wrong=Read-E2EV4RuntimeReceipt -Treatment $t -ThreadId '22222222-2222-7222-8222-222222222222'
+   Assert ($null -eq [Environment]::GetEnvironmentVariable('CONTROLFLOW_STATE_ROOT')) 'FailedReceiptRestoresAbsentStateRoot'
+  } finally {$env:CONTROLFLOW_STATE_ROOT=$t.binding.state_root}
   Assert (-not $wrong.integrity_verified) 'WrongNativeThreadRejected'
   $wrong=Read-E2EV4RuntimeReceipt -Treatment $t -ThreadId $id -ExpectedRunId ('f'*32)
   Assert (-not $wrong.integrity_verified) 'OldRunReceiptRejected'

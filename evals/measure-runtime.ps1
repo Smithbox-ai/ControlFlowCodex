@@ -176,7 +176,10 @@ try {
     if (@($results | Where-Object { $_.errors -or $_.timeouts }).Count) { exit 1 }
 } finally {
     $env:CONTROLFLOW_STATE_ROOT = $previousRoot
-    foreach ($key in $previousGit.Keys) { [Environment]::SetEnvironmentVariable($key,$previousGit[$key]) }
+    foreach ($key in $previousGit.Keys) {
+        # An empty GIT_CONFIG_GLOBAL hides the caller's config. Preserve absence.
+        [Environment]::SetEnvironmentVariable($key,($previousGit[$key] ?? [NullString]::Value))
+    }
     Remove-ControlFlowTree $scratch $base
 }
 exit 0

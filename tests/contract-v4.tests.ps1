@@ -33,6 +33,16 @@ Assert ($route.workflow.profile -ceq 'light') 'TrivialSafeDocsLight'
 Assert ($route.tier -ceq 'SMALL') 'V4PersistedTierMatchesSchema'
 $v.workflow=$route.workflow;$v.tier=$route.tier;$v.work_type='docs';$v.domain.classification='generic';$v.review_policy.human_design=$false;SaveV
 Assert ((Read-ControlFlowContract $p).contract.workflow.profile -ceq 'light') 'ClassifierContractRoundTrip'
+$v.review_policy.human_final=$true;SaveV
+Assert ((Read-ControlFlowContract $p).contract.review_policy.human_final) 'LightKeepsRequiredFinalDecision'
+$v.review_policy.human_design=$true
+foreach ($stage in @('draft','final')) {
+ $v.contract_status=$stage;SaveV
+ $reason=$null
+ try {Read-ControlFlowContract $p|Out-Null} catch {$reason=$_.Exception.Message}
+ Assert ($reason -clike 'LIGHT_DESIGN_REQUIRES_DOCS*') "LightRejectsImpossibleDesign:$stage"
+}
+$v.review_policy.human_design=$false
 $p=LegacyContract $r;Assert ((Read-ControlFlowContract $p).contract.schema_version -ceq '3.0.0') 'V3StillValid'
 $run=New-HistoricalV3RunFixture $r $p -ManualFallback
 $old=[IO.File]::ReadAllText($p);SaveV

@@ -61,6 +61,23 @@
   Profile preflight and conformance review check material complexity beyond
   accepted scope; safe light docs retain a compact route without extra readers.
 
+## 4.0.0-rc.5 - workflow validation and read-only audit
+
+- Separate run persistence, workflow events, artifact validation, check capture
+  and report parsing. Direct reads and captured reports now share one result
+  mapping for missing or unreadable snapshots.
+- Restore the caller's Git and state environment after local measurements and
+  receipt collection. Exercise relative run paths under long Windows temp roots.
+- Validate code-judged QA scenarios when saving the plan and again after phase
+  membership is finalized. Preserve human-only scenarios without dummy checks.
+- Reject incompatible light design requirements early and document the light
+  preflight and final decision path across skills.
+- Separate repository and storage failures in doctor and explain V4 gate
+  prerequisites before suggesting check execution.
+- Add an explicit read-only controlflow-audit skill to both package flavors.
+  Guide reuse, caller impact analysis, reproducible findings and conditions
+  for revisiting accepted limitations. Runtime and contract versions stay 4.0.0.
+
 ## 4.0.0-rc.4 - diagnostics and verification candidate
 
 - Validate Pilot, Release and Risk corpora before packaging a release.

@@ -38,9 +38,16 @@ try {
     Assert ($stale.exit_code -ne 0 -and $stale.stderr -match 'PACKAGE_BYTES_MISMATCH') 'changed package bytes cannot be bound to the archive'
 
     if (Test-Path -LiteralPath (Join-Path $repo '.git')) {
+        $priorGit=@{}
+        foreach ($key in 'GIT_CONFIG_GLOBAL','GIT_CONFIG_NOSYSTEM','GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS') {
+            $priorGit[$key]=[Environment]::GetEnvironmentVariable($key)
+        }
         # A previous Capture must not change the seed for the Completion observation.
         $benchmark = & $measureScript -RepoRoot $repo -ScratchRoot $temp -Scenario SMALL -Operation Snapshot,Capture,Completion -Warmup 0 -Iterations 1
         Assert ($LASTEXITCODE -eq 0) 'benchmark succeeds on a disposable SMALL case'
+        foreach ($key in $priorGit.Keys) {
+            Assert ([object]::Equals($priorGit[$key],[Environment]::GetEnvironmentVariable($key))) "benchmark restores $key exactly"
+        }
         $report = $benchmark | ConvertFrom-Json -AsHashtable
         Assert ($report.source_sha -cmatch '^[a-f0-9]{40,64}$' -and $report.native_dispatch -ceq 'NOT_RUN') 'report names its source and adapter-only boundary'
         Assert ($report.results.Count -eq 3 -and @($report.results | Where-Object { $_.tracked_paths -ne 10 -or $_.samples -ne 1 -or $_.p95_ms -le 0 -or $_.errors }).Count -eq 0) 'SMALL benchmark measures each operation against the same seed'

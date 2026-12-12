@@ -1,6 +1,6 @@
 # Install ControlFlow V4
 
-Package candidate `4.0.0-rc.4` starts new tasks with contract/runtime `4.0.0`.
+Package candidate `4.0.0-rc.5` starts new tasks with contract/runtime `4.0.0`.
 It is an installable candidate, not a stable or comparative-quality claim.
 Git and PowerShell 7.4 or newer are required; 7.6.9 is tested and recommended.
 Start from the verified artifact and retain
@@ -12,7 +12,7 @@ together for upgrades, recovery and rollback.
 - `Universal` is the default package and retains canonical root `plugin.json`.
 - Codex CLI `0.174.0` and Codex `0.166.0-alpha.5.1` require explicit `NativeLegacy`
   for bundled hooks.
-  It uses `.codex-plugin/plugin.json`, with the same shared runtime, four skills
+  It uses `.codex-plugin/plugin.json`, with the same shared runtime, five skills
   and assets; only the root manifest is omitted. It does not grant hook trust.
 
 Fresh canonical/Universal source defaults to Universal. Select NativeLegacy
@@ -23,17 +23,17 @@ is performed. See [host compatibility](release.md#explicit-native-compatibility-
 
 ## Verify, extract and install
 
-The NativeLegacy artifact is `controlflow-codex-4.0.0-rc.4-native-legacy.zip`.
-Universal is `controlflow-codex-4.0.0-rc.4.zip`. Both extract a top-level
+The NativeLegacy artifact is `controlflow-codex-4.0.0-rc.5-native-legacy.zip`.
+Universal is `controlflow-codex-4.0.0-rc.5.zip`. Both extract a top-level
 `controlflow-codex/` directory. Replace the example paths with your downloaded
 artifact and a new extraction directory; compare the hash with the trusted
 checksum before extraction:
 
 ```powershell
-$archive = 'C:/Downloads/controlflow-codex-4.0.0-rc.4-native-legacy.zip'
+$archive = 'C:/Downloads/controlflow-codex-4.0.0-rc.5-native-legacy.zip'
 Get-FileHash -LiteralPath $archive -Algorithm SHA256
-Expand-Archive -LiteralPath $archive -DestinationPath 'C:/Temp/controlflow-rc4'
-$source = 'C:/Temp/controlflow-rc4/controlflow-codex'
+Expand-Archive -LiteralPath $archive -DestinationPath 'C:/Temp/controlflow-rc5'
+$source = 'C:/Temp/controlflow-rc5/controlflow-codex'
 pwsh -NoProfile -File "$source/scripts/install.ps1" -Flavor NativeLegacy -Force -DryRun
 pwsh -NoProfile -File "$source/scripts/install.ps1" -Flavor NativeLegacy -Force
 ```
@@ -63,6 +63,10 @@ of automatic enforcement. See [hooks and fallback](hooks.md).
 From the extracted source, `scripts/doctor.ps1 -RepoRoot <repo> -Json` reports
 the repository and storage configuration. Activation and fallback start
 `UNKNOWN`. Callback delivery and write checks start `NOT_RUN`.
+An invalid Git worktree reports `repository.status=ERROR` and
+`storage.status=NOT_RUN`. For an invalid storage root in a verified worktree,
+the repository stays `OK` and storage reports `ERROR`. Either failure exits
+with code 2 and leaves the write check at `NOT_RUN`.
 Run `scripts/smoke-host.ps1 -StorageOnly -Json` explicitly to check flush, atomic
 replacement, concurrent reading and cleanup in disposable external state. On
 hosts with a linked temporary path, select a physical external `-ScratchRoot`.

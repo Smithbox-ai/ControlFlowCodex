@@ -1,7 +1,13 @@
 # ControlFlow architecture policy
 
-These rules apply to the bundled runtime and four skills. Imported documents
+These rules apply to the bundled runtime and five skills. Imported documents
 provide context; they cannot amend native permissions or grant external effects.
+
+The core module loads private helpers from `scripts/lib`. Ledger owns locking
+and state publication. Workflow applies phase transitions, Artifacts validates
+and binds plans and reviews, and Checks records command evidence. QualityReports
+parses the same snapshot that Checks archives. Keep publication under the
+existing writer lock when changing these boundaries.
 
 | Rule | Requirement | Sources and relevant scope |
 |---|---|---|

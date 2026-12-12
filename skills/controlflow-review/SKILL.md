@@ -16,8 +16,8 @@ TODO completion does not satisfy the delivery gate.
 ## V4 evidence
 
 Read the active V4 run, current `plan.meta.json`, immutable phase snapshots and
-captures. Review the QA recheck and source-bound packet after repairs. The light
-docs route remains compact. Use `completion-gate.ps1 -RepoRoot <repo> -RunPath <run>` for current scope,
+captures. Review the source-bound packet after repairs. Full profiles also
+require a current QA recheck. Use `completion-gate.ps1 -RepoRoot <repo> -RunPath <run>` for current scope,
 ownership, provenance/freshness, coverage, and blockers. A required commit adds
 candidate and actual SHA/tree checks; commit only on explicit user request.
 Record the actual required agent/human phase decisions after deterministic
@@ -83,6 +83,12 @@ expectations to the observed behavior, including negative and boundary cases.
 callers and callees, current repository rules, compatibility contracts and
 applicable existing helpers. Reuse native `/review` findings for this source.
 
+When behavior or a signature changes, find all affected callers, including
+unchanged consumers. Trace a representative input through the changed boundary.
+For numeric limits, compare values below, at and above the limit when relevant.
+For each material finding, give a reproducing case, the observed or predicted
+impact, the smallest correction and a check that would confirm the repair.
+
 Order findings by severity with file/line evidence and confidence. Distinguish
 validated blockers from hypotheses and state validation gaps. Report a root
 cause once, with the affected axes. An optional MEDIUM reader can check one
@@ -105,19 +111,25 @@ inferred. Mark inference as inference; do not present it as verified fact.
 
 ## V4 QA and decision packet
 
-Use qa-recheck to compare each original QA expected result with current diff
-and captured evidence. Never change expected results to legalize a defect; fix
-code or explicitly re-enter planning for a real requirement change. Missing,
+Light docs omit qa-recheck and use the packet with applicable evidence.
+For full profiles, use qa-recheck to compare each original QA expected result
+with current changes and captured evidence. Preserve the expected results.
+Fix defects or re-enter planning for a real requirement change. Missing,
 zero-test, unsupported and incomplete reports remain visible gaps. Counts do
 not prove semantic quality. Assemble the compact review-packet from saved
 evidence: behavior/invariants, diff, results, limitations, rollback and open
 decisions. Inspect its generated evidence_summary.
 
+For a deliberate simplification with a known limit, put the limit and the
+trigger for revisiting it in the packet's `limitations`. Use a concrete condition
+such as a new consumer or a measured capacity threshold. Keep unmet acceptance
+criteria open as blockers.
+
 For planned startup or user-path verification, identify the observed outcome
 and its capture or reproducible steps. List unexecuted checks with the missing
 prerequisite. Required user acceptance needs the user's actual decision.
 
-Inspect the QA `mutation_assessment` and its actual sensitivity evidence under
+When a QA plan includes `mutation_assessment`, inspect its sensitivity evidence under
 [test sensitivity](../controlflow/references/evidence.md#test-sensitivity).
 For bugfixes, require the regression to fail on the old defect and pass on the
 fixed source. Report survivors, unsupported methods and skipped work honestly;

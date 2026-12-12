@@ -32,6 +32,13 @@ medium core bugfix has the same defined prerequisites as feature. Tiny core,
 unknown/mixed and high-risk changes cannot drop human design/final review.
 Represent mixed domains conservatively as unknown. Existing reader limits apply.
 
+For `light`, validate the final contract and record approved preflight before
+editing documentation. Skip the four planning artifacts and `qa-recheck`.
+Capture applicable checks, record coverage and save the review packet. Obtain
+all required judgments, including `human_final` if set, then run the gate.
+A light contract with `human_design=true` fails validation with
+`LIGHT_DESIGN_REQUIRES_DOCS`. Select full `docs` to retain the design decision.
+
 ## Contract and snapshots
 
 Use `get-storage-paths.ps1` and the V4 template. Both draft and final
@@ -72,6 +79,13 @@ Refs cannot traverse or follow links, and foreign/tampered refs fail closed.
 | implementation-plan | Current QA; ordered parts, exact components, earlier dependencies, readiness, criterion IDs |
 | qa-recheck | Current QA and implementation; one disposition per original scenario, unchanged expected value, current declared check captures (including reports when declared) |
 | review-packet | Current recheck (light needs none); behavior/invariants/diff, results/limitations/open decisions/rollback |
+
+A scenario that covers any criterion with a code judge needs at least one
+`check_refs` entry. Each referenced command must cover every criterion in
+that scenario. An empty list is valid for human-only assessment. The runtime
+checks this when saving QA, on final preflight (a phase may now require a
+code judge), and on QA recheck. For `CODE_SCENARIO_CHECK_REQUIRED`, bind an
+appropriate command to the scenario before implementation.
 
 Artifact source identity is observed when saved. Context/design stay linked to
 their baseline and intent after ordinary authorized production edits; final QA

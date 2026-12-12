@@ -4,6 +4,8 @@
     ".codex-plugin",
     "assets",
     "skills",
+    "skills/controlflow-audit/SKILL.md",
+    "skills/controlflow-audit/agents/openai.yaml",
     "schemas",
     "scripts",
     "tests",

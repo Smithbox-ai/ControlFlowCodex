@@ -1,0 +1,7 @@
+interface:
+  display_name: "ControlFlow Audit"
+  short_description: "Inspect repository behavior and prioritize fixes"
+  default_prompt: "Use $controlflow-codex:controlflow-audit to inspect this repository and rank findings with evidence. Keep it read-only."
+
+policy:
+  allow_implicit_invocation: false

@@ -40,6 +40,66 @@ File $r 'foreign.txt' 'changed foreign'
 Throws {Update-ControlFlowRun $r $rp @{type='resume';mode='planning';user_decision_ref='user:replan'}} 'ReplanPreservesOriginalForeignOwnership'
 Write-Output "phase-gates ownership: $script:Count assertions passed"
 }finally{RemoveFixture $r}
+# A phase may be defined only when the draft is finalized. Its code judge
+# can then introduce a check obligation without changing the saved QA inputs.
+$r=NewFixture
+try {
+ $p=V4Contract $r
+ $v=Get-Content -LiteralPath $p -Raw|ConvertFrom-Json -AsHashtable
+ $v.review_policy.requirements=@(@{target_id='C1';judges=@('human')},@{target_id='P1';judges=@('code')})
+ [IO.File]::WriteAllText($p,($v|ConvertTo-Json -Depth 40))
+ $rp=(Start-ControlFlowRun $r $p -ManualFallback).run_path
+ $context=Artifact $r $rp context
+ $design=Artifact $r $rp design @($context)
+ ReviewArtifact $r $rp $design|Out-Null
+ $payload=@{
+    scenarios=@(@{id='S1';inputs='example';expected='Readable documentation';expectation_source='user';
+        criterion_refs=@('C1');check_refs=@();negative='Missing text';boundary='Single line'})
+    mutation_assessment=@{decision='skip';method='none';rationale='The scenario checks wording by inspection';
+        scope=@();criterion_refs=@();check_refs=@()}
+ }
+ $qa=Artifact $r $rp qa-plan @($design) $payload
+ Artifact $r $rp implementation-plan @($qa)|Out-Null
+ $v.phases=@(@{id='P1';depends_on=@();criteria=@('C1')})
+ $v.contract_status='final'
+ [IO.File]::WriteAllText($p,($v|ConvertTo-Json -Depth 40))
+ Assert ((Get-ControlFlowPlanningContext $r $rp).artifacts['qa-plan'].sha256 -ceq $qa.sha256) 'SavedScenarioStillCurrent'
+ $reason=$null
+ try {Update-ControlFlowRun $r $rp @{type='preflight';status='APPROVED'}|Out-Null} catch {$reason=$_.Exception.Message}
+ Assert ($reason -ceq 'CODE_SCENARIO_CHECK_REQUIRED') 'PhaseJudgeIsRecheckedBeforePreflight'
+ Assert (-not (Read-ControlFlowRun $r $rp).state.preflight_digest) 'FailedPreflightGrantsNoAuthority'
+ $reason=$null
+ try {Artifact $r $rp qa-plan @($design) $payload -Revision 2|Out-Null} catch {$reason=$_.Exception.Message}
+ Assert ($reason -ceq 'CODE_SCENARIO_CHECK_REQUIRED') 'PhaseJudgeNeedsCheckAtSave'
+ $payload.scenarios[0].check_refs=@('check-1')
+ $qa=Artifact $r $rp qa-plan @($design) $payload -Revision 2
+ Artifact $r $rp implementation-plan @($qa) -Revision 2|Out-Null
+ Update-ControlFlowRun $r $rp @{type='preflight';status='APPROVED'}|Out-Null
+} finally {RemoveFixture $r}
+
+$r=NewFixture
+try {
+ $p=V4Contract $r final
+ $v=Get-Content -LiteralPath $p -Raw|ConvertFrom-Json -AsHashtable
+ $v.review_policy.requirements[0].judges=@('human')
+ $v.checks=@()
+ [IO.File]::WriteAllText($p,($v|ConvertTo-Json -Depth 40))
+ $rp=(Start-ControlFlowRun $r $p -ManualFallback).run_path
+ $context=Artifact $r $rp context
+ $design=Artifact $r $rp design @($context)
+ ReviewArtifact $r $rp $design|Out-Null
+ $scenario=@{id='S1';inputs='example';expected='Readable documentation';expectation_source='user';
+    criterion_refs=@('C1');check_refs=@();negative='Missing text';boundary='Single line'}
+ $qa=Artifact $r $rp qa-plan @($design) @{scenarios=@($scenario)}
+ $impl=Artifact $r $rp implementation-plan @($qa)
+ Update-ControlFlowRun $r $rp @{type='preflight';status='APPROVED'}|Out-Null
+ $result=@{scenario_id='S1';status='PASS';expected=$scenario.expected;evidence_refs=@();drift='none'}
+ $re=Artifact $r $rp qa-recheck @($qa,$impl) @{baseline_ref=$qa;dispositions=@($result)}
+ $packet=Artifact $r $rp review-packet @($re)
+ ReviewArtifact $r $rp $packet human APPROVED manual C1|Out-Null
+ Assert ((Test-ControlFlowGate $r $rp Completion).status -ceq 'PASS') 'HumanOnlyScenarioNeedsNoDummyCommand'
+} finally {RemoveFixture $r}
+
 $r=NewFixture
 try {
 $oracle='checks/owner.ps1'
@@ -60,6 +120,9 @@ function AssertOracleFailure([scriptblock]$Body,[string]$Expected,[string]$Name)
 }
 SaveOracleContract
 $run=Start-ControlFlowRun $r $p -ManualFallback;$rp=$run.run_path
+File $r 'owned.txt' 'early docs edit'
+AssertOracleFailure {Update-ControlFlowRun $r $rp @{type='preflight';status='APPROVED'}} 'PRODUCTION_EDIT_BEFORE_PREFLIGHT' 'LightRequiresPreflightBeforeDocsEdits'
+File $r 'owned.txt' 'initial'
 Update-ControlFlowRun $r $rp @{type='preflight';status='APPROVED'}|Out-Null
 $v.checks[0].Remove('baseline_inputs');SaveOracleContract
 AssertOracleFailure {Update-ControlFlowRun $r $rp @{type='preflight';status='APPROVED'}} 'BASELINE_CHECK_CHANGED: check-1' 'SameEpochPreflightCannotDropOracle'
