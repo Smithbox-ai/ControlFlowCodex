@@ -50,6 +50,17 @@ try{
    $null=Assert-ControlFlowPackage $legacy -Flavor NativeLegacy
   }
   $compatPath=Join-Path $legacy '.codex-plugin/plugin.json';$compatBytes=[IO.File]::ReadAllBytes($compatPath)
+  $entryTest=Join-Path $legacy 'tests/entry-skill.tests.ps1'
+  & $entryTest | Out-Null
+  try {
+   $bad=Get-Content -LiteralPath $compatPath -Raw | ConvertFrom-Json -AsHashtable
+   $bad.interface.defaultPrompt=@('Use $controlflow to start')
+   $bad | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $compatPath
+   Reject {& $entryTest} 'NativeLegacy entry accepted an unresolved short skill alias'
+   $bad.interface.Remove('defaultPrompt')
+   $bad | ConvertTo-Json -Depth 50 | Set-Content -LiteralPath $compatPath
+   Reject {& $entryTest} 'NativeLegacy entry skipped missing default prompts'
+  } finally { [IO.File]::WriteAllBytes($compatPath,$compatBytes) }
   foreach($key in @('mcpServers','mcp_servers','apps')){
    $c=Get-Content -LiteralPath $compatPath -Raw|ConvertFrom-Json -AsHashtable;$c[$key]='./outside.json';$c|ConvertTo-Json -Depth 50|Set-Content -LiteralPath $compatPath
    Reject {Assert-ControlFlowPackage $legacy -Flavor NativeLegacy} "NativeLegacy accepted manifest capability: $key"

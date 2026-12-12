@@ -61,6 +61,13 @@
   Profile preflight and conformance review check material complexity beyond
   accepted scope; safe light docs retain a compact route without extra readers.
 
+## 4.0.0-rc.6 - NativeLegacy entry test compatibility
+
+- Check default prompts in the shared Codex manifest and, for Universal,
+  the portable extension. Run the entry test against the extracted NativeLegacy
+  archive and verify that missing prompts and short skill aliases fail.
+- Runtime, hooks and contract versions are unchanged.
+
 ## 4.0.0-rc.5 - workflow validation and read-only audit
 
 - Separate run persistence, workflow events, artifact validation, check capture

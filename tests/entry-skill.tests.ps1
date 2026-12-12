@@ -26,9 +26,20 @@ foreach($skill in @('controlflow-plan','controlflow-verify','controlflow-review'
     $manual=Get-Content -LiteralPath (Join-Path $root "skills/$skill/SKILL.md") -Raw
     if($manual -notmatch 'update_plan' -or $manual -notmatch '../controlflow/references/progress.md'){throw "Manual skill bypasses shared native progress policy: $skill"}
 }
-$manifest=Get-Content -LiteralPath (Join-Path $root 'plugin.json') -Raw|ConvertFrom-Json -AsHashtable -Depth 40
-foreach($prompt in $manifest.extensions.'com.openai'.interface.defaultPrompt){
-    if($prompt -match '\$controlflow(?!-codex:)'){throw 'Native manifest default prompt uses an unresolved short skill alias'}
+function Assert-EntryPrompts($Prompts,[string]$ManifestPath) {
+    if($Prompts -isnot [array] -or $Prompts.Count -eq 0){throw "Missing default prompts in $ManifestPath"}
+    foreach($prompt in $Prompts){
+        if($prompt -isnot [string] -or [string]::IsNullOrWhiteSpace($prompt)){throw "Invalid default prompt in $ManifestPath"}
+        if($prompt -match '\$controlflow(?!-codex:)'){throw "Unresolved short skill alias in $ManifestPath"}
+    }
+}
+# Both flavors ship the Codex manifest. Universal also exposes the portable extension.
+$compat=Get-Content -LiteralPath (Join-Path $root '.codex-plugin/plugin.json') -Raw | ConvertFrom-Json -AsHashtable -Depth 40
+Assert-EntryPrompts $compat.interface.defaultPrompt '.codex-plugin/plugin.json'
+$portablePath=Join-Path $root 'plugin.json'
+if(Test-Path -LiteralPath $portablePath){
+    $portable=Get-Content -LiteralPath $portablePath -Raw | ConvertFrom-Json -AsHashtable -Depth 40
+    Assert-EntryPrompts $portable.extensions.'com.openai'.interface.defaultPrompt 'plugin.json'
 }
 if(Test-Path -LiteralPath (Join-Path $root 'scripts/update-plan.ps1')){throw 'Native progress must not introduce a parallel TODO runtime'}
 $hook=Get-Content -LiteralPath (Join-Path $root 'hooks/hooks.json') -Raw|ConvertFrom-Json -AsHashtable

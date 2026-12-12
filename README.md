@@ -9,7 +9,7 @@ preserve existing user work, and resume without treating missing checks as done.
 Native Codex owns tools, sandboxing, permission decisions, execution, review,
 and agent lifecycle. ControlFlow does not add a second orchestrator.
 
-**Package `4.0.0-rc.5` is a candidate. V4 is the default for every new run.**
+**Package `4.0.0-rc.6` is a candidate. V4 is the default for every new run.**
 New contracts use schema/runtime `4.0.0`. Existing V3 runs remain readable and
 retain their original rules, visibly marked `legacy_semantics`; they are not
 upgraded in place. New V3 runs, templates and examples are no longer offered.

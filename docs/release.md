@@ -1,6 +1,6 @@
 # Release publication
 
-Current candidate package is `4.0.0-rc.5`, with V4-only new-run creation and
+Current candidate package is `4.0.0-rc.6`, with V4-only new-run creation and
 read/continue compatibility for existing V3 runs. Contract/runtime version
 `4.0.0` is separate from package and artifact-wire versions. This section
 describes publication checks; a candidate build or changelog entry does not
@@ -79,7 +79,7 @@ rewritten. Untracked or modified checkout files are excluded. A missing or
 duplicate notes section fails the release. The checksum format is
 `<lowercase sha256>  <archive filename>`.
 
-Only prerelease versions such as `4.0.0-rc.5` are currently allowed. Stable
+Only prerelease versions such as `4.0.0-rc.6` are currently allowed. Stable
 versions are blocked before the workflow creates a tag or GitHub Release:
 `Stable releases are blocked until a verified release evidence protocol covers
 real paired A/B trials and host callbacks.` A manually provided approval flag

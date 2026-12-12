@@ -1,6 +1,6 @@
 # Install ControlFlow V4
 
-Package candidate `4.0.0-rc.5` starts new tasks with contract/runtime `4.0.0`.
+Package candidate `4.0.0-rc.6` starts new tasks with contract/runtime `4.0.0`.
 It is an installable candidate, not a stable or comparative-quality claim.
 Git and PowerShell 7.4 or newer are required; 7.6.9 is tested and recommended.
 Start from the verified artifact and retain
@@ -23,17 +23,17 @@ is performed. See [host compatibility](release.md#explicit-native-compatibility-
 
 ## Verify, extract and install
 
-The NativeLegacy artifact is `controlflow-codex-4.0.0-rc.5-native-legacy.zip`.
-Universal is `controlflow-codex-4.0.0-rc.5.zip`. Both extract a top-level
+The NativeLegacy artifact is `controlflow-codex-4.0.0-rc.6-native-legacy.zip`.
+Universal is `controlflow-codex-4.0.0-rc.6.zip`. Both extract a top-level
 `controlflow-codex/` directory. Replace the example paths with your downloaded
 artifact and a new extraction directory; compare the hash with the trusted
 checksum before extraction:
 
 ```powershell
-$archive = 'C:/Downloads/controlflow-codex-4.0.0-rc.5-native-legacy.zip'
+$archive = 'C:/Downloads/controlflow-codex-4.0.0-rc.6-native-legacy.zip'
 Get-FileHash -LiteralPath $archive -Algorithm SHA256
-Expand-Archive -LiteralPath $archive -DestinationPath 'C:/Temp/controlflow-rc5'
-$source = 'C:/Temp/controlflow-rc5/controlflow-codex'
+Expand-Archive -LiteralPath $archive -DestinationPath 'C:/Temp/controlflow-rc6'
+$source = 'C:/Temp/controlflow-rc6/controlflow-codex'
 pwsh -NoProfile -File "$source/scripts/install.ps1" -Flavor NativeLegacy -Force -DryRun
 pwsh -NoProfile -File "$source/scripts/install.ps1" -Flavor NativeLegacy -Force
 ```
