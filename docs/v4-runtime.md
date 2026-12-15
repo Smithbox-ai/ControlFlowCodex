@@ -87,6 +87,13 @@ checks this when saving QA, on final preflight (a phase may now require a
 code judge), and on QA recheck. For `CODE_SCENARIO_CHECK_REQUIRED`, bind an
 appropriate command to the scenario before implementation.
 
+For new V4 runs with an implementation plan, final preflight requires every
+contract criterion in at least one `parts[].criterion_refs` entry.
+`IMPLEMENTATION_CRITERION_PART_MISSING:<ids>` identifies omissions; a
+verification-only part counts without requiring an edit. This check does not
+judge the meaning of a part. Existing V4 ledgers retain their original
+preflight policy; light docs still have no implementation plan.
+
 Artifact source identity is observed when saved. Context/design stay linked to
 their baseline and intent after ordinary authorized production edits; final QA
 and packet bind current source and final contract bytes. Adding downstream

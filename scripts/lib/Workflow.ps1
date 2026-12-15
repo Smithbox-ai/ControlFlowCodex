@@ -104,6 +104,11 @@ function Set-CFV4Preflight([string]$RepoRoot,[string]$RunPath,$Read,$ContractRea
         $covered=@($qaPayload.scenarios|ForEach-Object {$_.criterion_refs})
         foreach($criterion in $contract.criteria){if($criterion.id -cnotin $covered){throw 'QA_CRITERION_SCENARIO_MISSING'}}
     }
+    if($s['implementation_coverage_required'] -eq $true -and $artifacts.ContainsKey('implementation-plan')){
+        $planned=@($artifacts['implementation-plan'].artifact.payload.parts|ForEach-Object {$_.criterion_refs})
+        $missing=@(Get-CFSorted @($contract.criteria|Where-Object {$_.id -cnotin $planned}|ForEach-Object {$_.id}))
+        if($missing.Count -gt 0){throw ('IMPLEMENTATION_CRITERION_PART_MISSING:'+($missing -join ','))}
+    }
     if($contract.review_policy.human_design -and (-not $artifacts.ContainsKey('design') -or -not (Test-CFV4Review $Read $ContractRead $artifacts.design.ref human design))){throw 'HUMAN_DESIGN_DECISION_REQUIRED'}
     $Copy.authorized_scope=@($contract.scope);$Copy.promoted_artifacts=@($artifacts.Values|ForEach-Object {$_.ref});$s.preflight_digest=$ContractRead.digest
 }

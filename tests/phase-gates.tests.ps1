@@ -40,6 +40,56 @@ File $r 'foreign.txt' 'changed foreign'
 Throws {Update-ControlFlowRun $r $rp @{type='resume';mode='planning';user_decision_ref='user:replan'}} 'ReplanPreservesOriginalForeignOwnership'
 Write-Output "phase-gates ownership: $script:Count assertions passed"
 }finally{RemoveFixture $r}
+# QA can cover an outcome without assigning it to an implementation or verification step.
+foreach($historical in @($false,$true)){
+    $r=NewFixture
+    try {
+        $p=V4Contract $r
+        $v=Get-Content -LiteralPath $p -Raw|ConvertFrom-Json -AsHashtable
+        $v.criteria+=@(@{id='C3';text='Invalid input remains rejected'},@{id='C2';text='Verify the published wording without editing it'})
+        $v.checks[0].criteria=@('C1','C3')
+        $v.review_policy.requirements+=@(@{target_id='C2';judges=@('human')},@{target_id='C3';judges=@('code')})
+        [IO.File]::WriteAllText($p,($v|ConvertTo-Json -Depth 40))
+        $rp=(Start-ControlFlowRun $r $p -ManualFallback).run_path
+        if($historical){
+            # Fixture only: represent a V4 run created before the coverage policy.
+            $statePath=Join-Path $rp 'state.json'
+            $state=Get-Content -LiteralPath $statePath -Raw|ConvertFrom-Json -AsHashtable
+            [void]$state.Remove('implementation_coverage_required')
+            [IO.File]::WriteAllText($statePath,($state|ConvertTo-Json -Depth 40))
+        }
+        $context=Artifact $r $rp context
+        $design=Artifact $r $rp design @($context)
+        ReviewArtifact $r $rp $design|Out-Null
+        $qa=Artifact $r $rp qa-plan @($design) @{
+            scenarios=@(
+                @{id='S1';inputs='Owned file';expected='File is readable';expectation_source='fixture';criterion_refs=@('C1');check_refs=@('check-1');negative='Missing file';boundary='Empty file'},
+                @{id='S2';inputs='Published wording';expected='Human confirms wording';expectation_source='fixture';criterion_refs=@('C2');check_refs=@();negative='Missing text';boundary='Single line'},
+                @{id='S3';inputs='Invalid input';expected='Invalid input stays rejected';expectation_source='fixture';criterion_refs=@('C3');check_refs=@('check-1');negative='Rejected input';boundary='Empty input'}
+            )
+            mutation_assessment=@{decision='skip';method='none';scope=@();criterion_refs=@();check_refs=@();rationale='Fixture checks planning coverage, not candidate behavior'}
+        }
+        $parts=@(@{id='part-1';components=@('owned.txt');depends_on=@();readiness='Check the valid file';criterion_refs=@('C1')})
+        Artifact $r $rp implementation-plan @($qa) @{parts=$parts}|Out-Null
+        $v.contract_status='final'
+        [IO.File]::WriteAllText($p,($v|ConvertTo-Json -Depth 40))
+        if(-not $historical){
+            $reason=$null
+            try {Update-ControlFlowRun $r $rp @{type='preflight';status='APPROVED'}|Out-Null} catch {$reason=$_.Exception.Message}
+            Assert ($reason -ceq 'IMPLEMENTATION_CRITERION_PART_MISSING:C2,C3') "NewRunRequiresEveryCriterionInImplementationPlan: observed [$reason]"
+            Assert (-not (Read-ControlFlowRun $r $rp).state.preflight_digest) 'IncompletePlanDoesNotAuthorizeEdits'
+            $parts+=@(
+                @{id='part-2';components=@('owned.txt');depends_on=@('part-1');readiness='Human checks wording without an edit';criterion_refs=@('C2')},
+                @{id='part-3';components=@('owned.txt');depends_on=@('part-1');readiness='Verify invalid input stays rejected';criterion_refs=@('C3')}
+            )
+            Artifact $r $rp implementation-plan @($qa) @{parts=$parts} -Revision 2|Out-Null
+        }
+        Update-ControlFlowRun $r $rp @{type='preflight';status='APPROVED'}|Out-Null
+        Assert ((Read-ControlFlowRun $r $rp).state.preflight_digest) $(if($historical){'HistoricalRunRetainsExistingPreflightPolicy'}else{'CompletePlanWithVerificationOnlyPartAuthorizesEdits'})
+    } finally {RemoveFixture $r}
+}
+Write-Output "plan-coverage: $script:Count assertions passed"
+
 # A phase may be defined only when the draft is finalized. Its code judge
 # can then introduce a check obligation without changing the saved QA inputs.
 $r=NewFixture

@@ -52,6 +52,8 @@ function Start-ControlFlowRun {
     $identity.session_id=$SessionId
     $state=@{schema_version=$contract.schema_version;task_id=$contract.task_id;run_id=$id;binding=$identity;revision=0;status='ACTIVE';contract_path=$canonical;initial_contract_digest=$read.digest;baseline_commit=$contract.baseline.commit;manual_fallback=[bool]$ManualFallback;continuations=@{total=0;signature='';repeated=0};structured_reason=$null;acknowledged_interrupt_id=$null;initial_ref=(Write-CFImmutable $runPath 'initial' $script:Utf8.GetBytes(($initial|ConvertTo-Json -Depth 80 -Compress)));evidence_ref=$null}
     if($contract.schema_version -ceq '4.0.0'){$state.planning_epoch_id=0;$state.planning_source_digest=$source.digest;$state.preflight_digest=$null;$state.last_observed_source_digest=$source.digest;$state.stop_source_digest=$null;$state.human_wait_targets=@()}
+    # Keep the preflight policy of existing V4 runs; enable stricter coverage for new runs only.
+    $state.implementation_coverage_required=$true
     Publish-CFState $runPath $state @{events=@();checks=@();candidate=$null}
     if($SessionId){
         $active=Get-CFActivePath $RepoRoot $SessionId;Assert-CFNoLinks $active;[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($active))|Out-Null
