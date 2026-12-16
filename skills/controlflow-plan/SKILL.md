@@ -94,7 +94,12 @@ approved design. Changed intent/policy/design needs a fresh decision. Re-entry
 uses explicit resume mode planning and preserves original foreign ownership.
 
 Include [operational verification](../controlflow/references/execution.md#operational-verification)
-in the QA baseline when startup or user-visible behavior materially changes.
+in the QA baseline when startup or user-visible behavior materially changes,
+or when the task adds or changes how another system reaches the behavior.
+Make the entry-point evidence a named acceptance criterion with a required
+scenario and check, not an optional smoke test. If the agreed task delivers only
+a component, name the unfinished integration, owner or next decision in the
+existing context and do not claim readiness for the wider feature.
 For suitable code changes, use [vertical test slices](../controlflow/references/execution.md#vertical-test-slices).
 For each part, name the action, concrete component or entry point, observable
 outcome, and relevant QA scenario in `readiness`. Keep criterion IDs in

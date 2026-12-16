@@ -18,7 +18,17 @@ requires an independent review, self-review cannot satisfy it: record a blocker
 until that review arrives or the user explicitly revises the contract. Do not
 invent another agent's verdict. Include reader usage in measured task cost.
 
-Give the independent reviewer the original QA criteria, applicable rules,
+Compare the original requested outcome before the saved scope and non-goals
+are used as the review boundary. If the contract dropped the route needed to
+deliver that outcome, re-enter planning; component checks cannot close the
+feature. If the user agreed to component-only delivery, report
+"Component verified; integration not verified" and name the outstanding
+dependency or verification. A required host check recorded as NOT_RUN does not
+permit a release-ready claim. For applicable scenarios, inspect the actual
+entry point, candidate/profile, expected outcome source, and the failure that
+the check detects, not just a passing capture or matching results.
+
+Give the independent reviewer the original request, QA criteria, applicable rules,
 bounded diff and relevant evidence. Request initial findings before sharing the
 writer's verdict. Use prior findings to focus follow-up on repairs and changed
 risks. Bind any new verdict to the exact current candidate.

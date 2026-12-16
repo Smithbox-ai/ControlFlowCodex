@@ -66,6 +66,15 @@ Assert-Contains $execution '../../controlflow-review/SKILL.md' 'the agent reads 
 Assert-Contains $plan "not_applicable" "plan sparse risks rule"
 Assert-Contains $plan "Do not duplicate native execution" "plan native boundary"
 
+# These assertions keep the guidance connected to the existing plan/review flow;
+# qa-captures-v4.tests.ps1 exercises the corresponding evidence failures.
+Assert-Contains $plan 'entry-point evidence' 'planning routes material boundary changes into operational QA'
+Assert-Contains $execution 'A direct handler call cannot substitute for its host' 'component evidence cannot certify an operational boundary'
+Assert-Contains $execution 'independently of the code under test' 'expected behavior does not use a circular oracle'
+Assert-Contains $execution 'fail for the intended reason' 'negative control breaks the named boundary, not the test setup'
+Assert-Contains $reviewReference 'original requested outcome before the saved scope and non-goals' 'review starts from intent, not the narrow component contract'
+Assert-Contains $reviewReference 'Component verified; integration not verified' 'component PASS is not readiness for release'
+
 # plan skill must NOT reference removed runtime surface
 Assert-NotContains $plan "score-plan.ps1" "plan scorer reference"
 Assert-NotContains $plan "revision-request.json" "plan revision handoff"

@@ -6,7 +6,9 @@ description: "Use when the user explicitly invokes $controlflow-codex:controlflo
 # ControlFlow Review
 
 After implementation, reuse native `/review` findings for the same candidate
-when available. Apply the saved ControlFlow criteria and evidence below.
+when available. Apply the saved ControlFlow criteria and the
+[review rules](../controlflow/references/review.md), including the check against
+the original requested outcome before accepting component evidence.
 
 After review/repair milestones, synchronize available native `update_plan`
 under [progress](../controlflow/references/progress.md). Reopen work when checks

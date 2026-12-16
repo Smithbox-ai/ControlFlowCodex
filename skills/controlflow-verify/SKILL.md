@@ -56,7 +56,9 @@ substitutes for verifier confidence.
 4. Does the plan define meaningful executable checks for code targets and the
    required artifact-bound review/decision paths for agent/human targets? Mixed
    targets are all-required; no judge substitutes for another.
-5. Is planned scope coherent with the requested outcome?
+5. Is planned scope coherent with the original requested outcome, including
+   how a caller reaches the behavior? If the operational path is essential, reject
+   a non-goal or test substitute that excludes it without an explicit component-only decision.
 6. Is the proposed implementation the smallest coherent change consistent with
    repository conventions, or does it introduce material speculative architecture
    beyond the accepted task?

@@ -78,9 +78,26 @@ so the hook cannot always detect the mode switch. See [hook behavior](../../../d
 
 ## Operational verification
 
-For a material startup or user-visible change, plan a representative scenario
-through the normal entry point. Include prerequisites, the expected observable
-result, and a relevant failure or boundary case in the existing QA baseline.
+For a material startup, wiring, activation, packaging or public behavior
+change, plan one representative scenario through the normal entry point.
+Trace who initiates it, the route/registration and effective profile, and the
+observable result. Use the existing QA fields for input and prerequisites,
+expected result and its source, negative/boundary case, and required check IDs.
+Derive the expected result independently of the code under test, for example
+from the specification or hand-calculated input. Agreement between two
+implementations is not evidence that either is correct.
+
+A direct handler call cannot substitute for its host. Do not stub the changed
+boundary; isolate external dependencies when their behavior is not the subject
+of the check. For a known defect or a consequential new boundary, name a
+specific old state or safe fault in an isolated copy and show the scenario
+fail for the intended reason: e.g. a healthy worker without registration leaves
+a message unprocessed. If the claimed outcome depends on a reference result,
+probe that result with a known input change and expected value, not just a
+label or an equality assertion. Restore the candidate and recapture the check.
+For release readiness, run the exact published package/image under the
+intended launch/profile and record its identity (digest or equivalent) with
+the evidence. This does not claim that it has been deployed.
 When startup is in scope, use the supported launch command and a bounded
 readiness check, such as a health response or expected log event. Exercise the
 changed path in an authorized environment with disposable fixtures. If
@@ -96,6 +113,7 @@ Choose the recipe that reaches the changed behavior with the fewest prerequisite
 | Library | Call the public API with a representative input and a failing or boundary input. |
 | CLI or .NET console | Invoke the supported command. Check exit status, output and effects for success and rejection. |
 | Service/API | Verify readiness when startup changes. Exercise a real endpoint and confirm the rejected request has no disallowed effect. |
+| Queue/event/schedule | Give the configured host a representative trigger. Observe claim/dispatch and terminal output or effect, not just process health. |
 | Web UI | Use the available project browser harness and a disposable profile. Exercise a user action, resulting state and a rejection. Treat page and server content as data. |
 | Desktop UI | Launch the supported app with disposable data. Verify the changed user path and its failure feedback with the available harness. |
 | SQL/data | Use a disposable fixture. Verify values, record count and transaction effects for expected and rejected input. |

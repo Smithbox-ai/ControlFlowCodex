@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Require normal-entry-point evidence for material operational changes. Review
+  the original outcome against scope, separate component and release claims,
+  and check independent expectations against realistic false-green controls.
+
 - Preserve V4 terminal lifecycle across late interrupts, recover case-distinct
   human waits and bind all ordinal QA/check identities without collapsing case.
 - Resolve trusted Git outside the worktree before execution and reject stale V4
