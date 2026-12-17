@@ -48,7 +48,14 @@ so the hook cannot always detect the mode switch. See [hook behavior](../../../d
    for manual fallback, including when identity is known but callbacks are
    untrusted. Keep the returned `run_path`. External V2/V3 contracts require a
    new V4 draft. Existing V3 runs keep their marked legacy semantics.
-4. For full profiles, save context/design, obtain required human design decisions,
+4. Compare the planned edit paths with the initial ownership observations
+   before editing; a scope glob does not establish who owns a file. If paths
+   overlap, isolate the work or obtain an explicit decision through the
+   existing ownership route. On an incomplete start or resume, use
+   `explain-gate.ps1 -RepoRoot <repo> -RunPath <run> -ResumeSummary`; take the
+   first actionable prerequisite, not a disconnected check. In manual fallback
+   this observation does not activate hooks or grant permission to edit.
+   For full profiles, save context/design, obtain required human design decisions,
    then save the QA baseline before the implementation plan. Light docs follow their
    packet/applicable-evidence path and skip these four artifacts.
    Before any edit, including light docs, finalize the contract, follow
@@ -123,6 +130,25 @@ unexecuted verification as `NOT_RUN` in the run's evidence or limitations
 and name what is needed. Required scenarios and decisions remain outstanding.
 When user acceptance is required, present brief steps and expected results and
 record the user's actual decision through the existing human review path.
+
+## Risk matrix for high-consequence changes
+
+For a migration or change with interacting inputs, material side effects or
+cross-step state, put a small risk-based matrix in the existing QA scenarios.
+Use only relevant axes, such as legacy vs current data, role/profile,
+amount/precision, order of events, and retry/failure. Pick a normal case,
+a boundary or rejection with its effect, and a subsequent operation or
+replay where persisted state is involved. Cover representative pairs and
+choose known high-risk triples or ordered sequences explicitly; pairwise rows
+do not replace those. No new dependency, artifact or full Cartesian product.
+
+For parity, compare identical inputs with the original or an independently
+approved rule; include persisted state and external effects as appropriate.
+Compare the same probe with the previous candidate separately when deciding
+whether a mismatch is a new regression. Record reference identity and
+observed results, marking an unavailable comparison `NOT_RUN`; never assert
+parity based on the latest candidate alone. Map each material row to the
+existing QA scenario/check IDs. For routine or light work do not add a matrix.
 
 ## Bounded repair
 

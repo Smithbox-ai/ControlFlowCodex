@@ -189,8 +189,24 @@ function New-CFResumeSummary($Read,$ContractRead,$Artifacts,$Source,$Gate) {
         elseif ($state.status -ceq 'HUMAN_WAIT') { 'Obtain and record the pending human decision before explicit resumption.' }
         elseif ($state.status -cne 'ACTIVE') { 'Inspect the recorded stop and obtain an explicit decision before resuming.' }
         elseif ($blockers.Count) { 'Resolve the open blockers using current evidence.' }
+        elseif ($state.schema_version -ceq '4.0.0' -and $gaps -cmatch '^FOREIGN_OWNERSHIP_OVERLAP:') {
+            'Preserve foreign work: use an isolated worktree or obtain a concrete ownership decision before editing overlapping paths.'
+        }
+        elseif ($state.schema_version -ceq '4.0.0' -and $state.preflight_digest -and
+            ('DRAFT_CANNOT_COMPLETE' -cin $gaps -or 'V4_PREFLIGHT_MISSING_OR_STALE' -cin $gaps)) {
+            'Preflight was previously approved. For the changed plan, obtain an explicit user decision and resume in planning mode before saving planning artifacts or editing.'
+        }
         elseif ($needsDesign) { 'Obtain the design decision using the existing review path.' }
-        elseif ('DRAFT_CANNOT_COMPLETE' -cin $gaps -or 'V4_PREFLIGHT_MISSING_OR_STALE' -cin $gaps) { 'Finish planning and verify the current preflight.' }
+        elseif ('DRAFT_CANNOT_COMPLETE' -cin $gaps -or 'V4_PREFLIGHT_MISSING_OR_STALE' -cin $gaps) {
+            $missing = if ($contract.workflow.profile -cne 'light') {
+                @('context','design','qa-plan','implementation-plan') |
+                    Where-Object { -not $Artifacts.ContainsKey($_) } | Select-Object -First 1
+            }
+            $next = if ($missing) { "Save or refresh $missing, then finish planning and record approved preflight before editing." }
+                elseif ('DRAFT_CANNOT_COMPLETE' -cin $gaps) { 'Finalize the contract and record approved preflight before editing.' }
+                else { 'Verify the final contract and record approved preflight before editing.' }
+            if ($state.manual_fallback) { "ManualFallback: $next" } else { $next }
+        }
         elseif ($checks.Count) { 'Capture the listed checks against the current source.' }
         elseif ($decisions.Count) { 'Obtain the pending human decision using the existing review path.' }
         elseif ($gaps.Count) { 'Inspect the current completion gate gaps.' }

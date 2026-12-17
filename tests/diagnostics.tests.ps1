@@ -5,6 +5,30 @@ $r=NewFixture
 try {
     $doctor=Join-Path $script:CoreRoot 'scripts/doctor.ps1'
     $explain=Join-Path $script:CoreRoot 'scripts/explain-gate.ps1'
+    # A stale approval is not an open planning epoch: attempting to save a
+    # new artifact first would fail with PLANNING_EPOCH_REQUIRED.
+    $replanRoot=NewFixture
+    try {
+        $p=V4Contract $replanRoot
+        $run=(Start-ControlFlowRun $replanRoot $p -ManualFallback).run_path
+        $null=Planning $replanRoot $run
+        $c=Get-Content -LiteralPath $p -Raw|ConvertFrom-Json -AsHashtable
+        $c.contract_status='final'
+        [IO.File]::WriteAllText($p,($c|ConvertTo-Json -Depth 40))
+        Update-ControlFlowRun $replanRoot $run @{type='preflight';status='APPROVED'}|Out-Null
+        $c.goal='Changed material acceptance outcome'
+        [IO.File]::WriteAllText($p,($c|ConvertTo-Json -Depth 40))
+        $stale=& $explain -RepoRoot $replanRoot -RunPath $run -ResumeSummary -Json|ConvertFrom-Json -AsHashtable
+        $staleExit=$LASTEXITCODE
+        $staleGate=Test-ControlFlowGate $replanRoot $run Completion
+        Assert ($staleExit -eq 1 -and 'V4_PREFLIGHT_MISSING_OR_STALE' -cin $staleGate.reasons -and
+            $stale.next_action -match 'explicit user decision' -and $stale.next_action -match 'planning mode' -and
+            $stale.next_action -notmatch 'Save or refresh') 'stale approved contract requires authorized replanning before saving artifacts'
+        Update-ControlFlowRun $replanRoot $run @{type='resume';mode='planning';user_decision_ref='user:approve replan fixture'}|Out-Null
+        $reopened=& $explain -RepoRoot $replanRoot -RunPath $run -ResumeSummary -Json|ConvertFrom-Json -AsHashtable
+        Assert ($LASTEXITCODE -eq 1 -and $reopened.next_action -match 'Save or refresh context') 'authorized new epoch restores normal planning guidance'
+    } finally {RemoveFixture $replanRoot}
+
     $before=Git $r @('status','--porcelain=v1','--untracked-files=all')
     $paths=Get-ControlFlowStoragePaths $r 'doctor-test'
     $report=& $doctor -RepoRoot $r -Json | ConvertFrom-Json -AsHashtable
@@ -62,6 +86,8 @@ try {
     $lightRun=(Start-ControlFlowRun $r $lightPath -ManualFallback).run_path
     $beforeApproval=& $explain -RepoRoot $r -RunPath $lightRun | Out-String
     Assert ($LASTEXITCODE -eq 1 -and $beforeApproval -match 'V4_PREFLIGHT_MISSING_OR_STALE: Verify' -and $beforeApproval -notmatch 'Run and capture') 'preflight takes precedence over missing checks'
+    $lightResume=& $explain -RepoRoot $r -RunPath $lightRun -ResumeSummary -Json | ConvertFrom-Json -AsHashtable
+    Assert ($LASTEXITCODE -eq 1 -and $lightResume.next_action -match 'approved preflight' -and $lightResume.next_action -notmatch 'context|design|qa-plan') 'light resume does not fabricate full-profile prerequisites'
     Update-ControlFlowRun $r $lightRun @{type='preflight';status='APPROVED'}|Out-Null
     Capture-ControlFlowCheck $r $lightRun check-1|Out-Null
     Update-ControlFlowRun $r $lightRun @{type='coverage';criterion_id='C1';check_ids=@('check-1')}|Out-Null
@@ -73,7 +99,11 @@ try {
 
     $contract=V4Contract $r
     $v4=Start-ControlFlowRun $r $contract -ManualFallback
+    $startup=& $explain -RepoRoot $r -RunPath $v4.run_path -ResumeSummary -Json | ConvertFrom-Json -AsHashtable
+    Assert ($LASTEXITCODE -eq 1 -and $startup.next_action -match 'context' -and $startup.next_action -match 'ManualFallback' -and $startup.next_action -match 'before editing') 'manual draft names first missing planning artifact before writes'
     $context=Artifact $r $v4.run_path context
+    $next=& $explain -RepoRoot $r -RunPath $v4.run_path -ResumeSummary -Json | ConvertFrom-Json -AsHashtable
+    Assert ($LASTEXITCODE -eq 1 -and $next.next_action -match 'design' -and $next.next_action -notmatch 'run the check') 'manual recovery advances to the next missing planning artifact'
     $design=Artifact $r $v4.run_path design @($context)
     $draft=& $explain -RepoRoot $r -RunPath $v4.run_path -ResumeSummary -Json | ConvertFrom-Json -AsHashtable
     Assert ('design' -cin $draft.pending_decisions.items -and 'final' -cnotin $draft.pending_decisions.items) 'active draft reports only an available design decision'
@@ -100,6 +130,18 @@ try {
     [IO.File]::Delete((Join-Path $v4.run_path $design.path))
     $missing=& $explain -RepoRoot $r -RunPath $v4.run_path -ResumeSummary -Json | ConvertFrom-Json -AsHashtable
     Assert ($LASTEXITCODE -eq 2 -and $missing.gate_status -ceq 'ERROR' -and 'UNVERIFIABLE' -cin $missing.gaps.items) 'missing evidence yields an unverifiable summary'
+    $overlapRoot=NewFixture
+    try {
+        File $overlapRoot 'owned.txt' 'initial user modification'
+        $p=V4Contract $overlapRoot
+        $c=Get-Content -LiteralPath $p -Raw | ConvertFrom-Json -AsHashtable
+        $c.baseline.dirty_paths=@('owned.txt')
+        [IO.File]::WriteAllText($p,($c|ConvertTo-Json -Depth 40))
+        $overlapRun=(Start-ControlFlowRun $overlapRoot $p -ManualFallback).run_path
+        File $overlapRoot 'owned.txt' 'second modification to foreign file'
+        $overlap=& $explain -RepoRoot $overlapRoot -RunPath $overlapRun -ResumeSummary -Json | ConvertFrom-Json -AsHashtable
+        Assert ($LASTEXITCODE -eq 1 -and 'FOREIGN_OWNERSHIP_OVERLAP:owned.txt' -cin $overlap.gaps.items -and $overlap.next_action -match 'isolate|isolated' -and $overlap.next_action -notmatch 'capture') 'known foreign overlap comes before draft/check advice and does not grant ownership'
+    } finally {RemoveFixture $overlapRoot}
     Write-Output "VALID diagnostics ($script:Count assertions)"
 } finally {RemoveFixture $r}
 $global:LASTEXITCODE=0

@@ -93,6 +93,16 @@ scenarios with different checks. Downstream checks do not edit
 approved design. Changed intent/policy/design needs a fresh decision. Re-entry
 uses explicit resume mode planning and preserves original foreign ownership.
 
+For broad work, reconcile named scenarios from the accepted plan
+against the original outcome before editing: map the material scenarios to
+`criteria`, QA scenarios and declared check IDs. Several examples can share one
+check if its assertions distinguish their outcomes. Leave formatting-only
+checks as hygiene, not business evidence. Mark an unavailable required
+scenario as `NOT_RUN` in existing evidence and name the prerequisite; do not
+silently narrow the task. Use the shared
+[risk matrix](../controlflow/references/execution.md#risk-matrix-for-high-consequence-changes)
+when interacting inputs, migrations, or cross-step state warrant it.
+
 Include [operational verification](../controlflow/references/execution.md#operational-verification)
 in the QA baseline when startup or user-visible behavior materially changes,
 or when the task adds or changes how another system reaches the behavior.

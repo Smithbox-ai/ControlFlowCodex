@@ -28,10 +28,28 @@ permit a release-ready claim. For applicable scenarios, inspect the actual
 entry point, candidate/profile, expected outcome source, and the failure that
 the check detects, not just a passing capture or matching results.
 
+Use one completion owner. When ControlFlow owns the active contract, native
+review or a complementary skill such as Superpowers can supply scoped TDD or
+review findings. Reuse a current result for the same candidate when it
+actually covers the required question and judge; do not start duplicate
+plans, reviews or approvals merely because two skills are available. Native
+permissions, review tools, explicit user requirements and the declared
+review policy still control.
+
 Give the independent reviewer the original request, QA criteria, applicable rules,
 bounded diff and relevant evidence. Request initial findings before sharing the
 writer's verdict. Use prior findings to focus follow-up on repairs and changed
 risks. Bind any new verdict to the exact current candidate.
+
+For high-consequence changes, include the changed neighboring risk scenarios
+not exercised by the direct fix. When the user authorizes implementation,
+reproduce and repair in-scope findings, then do a targeted follow-up of the
+affected checks and risk boundary within the same turn where possible. Keep
+the first review evidence. Continue only on new actionable evidence and
+within the existing budget and repair limits; do not repeat a whole review
+on an unchanged candidate. A review-only request never authorizes edits.
+Report findings resolved, parity verified, and release readiness separately
+when applicable. State what was not run and what would unblock it.
 
 Write short review rationale inside the run directory and record supported
 `phase_review` decisions against exact current artifacts/targets. Record human

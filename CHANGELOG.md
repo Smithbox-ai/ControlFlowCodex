@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Surface actionable planning and ownership prerequisites in the existing V4
+  resume summary. For higher-risk migrations, map accepted scenarios to
+  evidence, probe adjacent and sequential behaviors, and close in-scope
+  findings with bounded follow-up under one completion owner.
+
 - Require normal-entry-point evidence for material operational changes. Review
   the original outcome against scope, separate component and release claims,
   and check independent expectations against realistic false-green controls.

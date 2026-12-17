@@ -84,6 +84,14 @@ rationale, bounded method and scenario/check bindings against
 Require a planned bugfix regression that fails on the old defect and passes on
 the fix after preflight. Green tests alone do not establish sensitivity; reject
 an unsupported run or a skip justified only by a green suite.
+For broad work, named scenarios cannot disappear into a general criterion.
+Trace material cases from the accepted plan to scenario and runnable check
+IDs, including the next operation or replay when a change writes shared
+state. A diff check cannot verify a business outcome. For material parity
+work, confirm the reference source and distinguish an original mismatch from
+a regression against the previous candidate. Reject missing required
+coverage; preserve the accepted outcome when a prerequisite cannot run.
+
 Check that each planned slice has an observable outcome, covers the criteria
 it names, and points to its QA scenario. Check material operational scenarios
 at the real entry point and failure boundary. For

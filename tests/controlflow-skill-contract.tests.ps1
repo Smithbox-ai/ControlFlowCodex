@@ -75,6 +75,14 @@ Assert-Contains $execution 'fail for the intended reason' 'negative control brea
 Assert-Contains $reviewReference 'original requested outcome before the saved scope and non-goals' 'review starts from intent, not the narrow component contract'
 Assert-Contains $reviewReference 'Component verified; integration not verified' 'component PASS is not readiness for release'
 
+Assert-Contains $plan 'named scenarios from the accepted plan' 'broad plans retain actionable acceptance coverage'
+Assert-Contains $execution 'Risk matrix for high-consequence changes' 'shared risk matrix without a new artifact'
+Assert-Contains $execution 'previous candidate' 'parity and regression comparisons stay separate'
+Assert-Contains $verify 'named scenarios cannot disappear into a general criterion' 'preflight detects Markdown-to-contract loss'
+Assert-Contains $reviewReference 'one completion owner' 'Superpowers does not add a second gate'
+Assert-Contains $reviewReference 'targeted follow-up' 'same-turn fix and retest remain bounded'
+Assert-Contains $reviewReference 'findings resolved' 'status separates repaired findings, parity and readiness'
+
 # plan skill must NOT reference removed runtime surface
 Assert-NotContains $plan "score-plan.ps1" "plan scorer reference"
 Assert-NotContains $plan "revision-request.json" "plan revision handoff"

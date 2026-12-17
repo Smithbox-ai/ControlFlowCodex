@@ -86,6 +86,33 @@ pwsh -NoProfile -File ./tests/run-contract-tests.ps1
 These tests use fixture events and real isolated runtime receipts, never model
 trials or real native callbacks. They cannot demonstrate host hook trust,
 effective context isolation, comparative benefit, or production readiness.
+## Bounded parity pilot (EPS-shaped fixture)
+
+Run `pwsh -NoProfile -File ./tests/parity-risk-v4.tests.ps1` from the root.
+This offline model-free fixture uses fictional amounts and a disposable host;
+it does not use POK source, data, credentials, or external systems. Compare the
+same seed under a narrow direct check and the planned caller/sequence checks.
+Independently assert the expected end state, the rejection without a cash
+document, and idempotency on replay. Report whether each seeded fault is
+detected for its intended reason and whether the corrected control passes.
+This is evidence of test sensitivity, not evidence that an agent will select
+the plan, reduce review turns, or match financial behavior in POK.
+
+For a later paired agent trial use identical synthetic source, request, model,
+effort, speed, permissions and budget. Vary only the pinned ControlFlow build;
+record the exact skill activation, package/profile, candidate and evidence.
+Keep the fault labels and scoring oracle outside both agent inputs. Score
+faults caught before first final response, manual re-prompts, checked outcomes,
+premature readiness claims, time and token counts separately; repeat with
+alternate seeds if making a general claim. Do not count missing telemetry as
+zero, or shortcut the adapter's independent native provenance gate.
+
+Design references: [Superpowers review focus](https://github.com/obra/superpowers/blob/main/skills/executing-plans/SKILL.md)
+for checking unexercised risks, [Open GSD milestone verification](https://github.com/open-gsd/gsd-core/blob/next/docs/how-to/verify-and-ship.md)
+for checking cross-phase integration, and [Microsoft PICT](https://github.com/microsoft/pict/blob/main/doc/pict.md)
+for compact interaction coverage. The pilot imports none of these tools or
+workflows.
+
 ## Development observations
 
 `collect-hook-capability.ps1` accepts one UTF-8 JSON callback on stdin. Pass
