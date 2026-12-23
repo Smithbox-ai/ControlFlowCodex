@@ -78,6 +78,18 @@ Assert-Contains $reviewReference 'Component verified; integration not verified' 
 Assert-Contains $plan 'named scenarios from the accepted plan' 'broad plans retain actionable acceptance coverage'
 Assert-Contains $execution 'Risk matrix for high-consequence changes' 'shared risk matrix without a new artifact'
 Assert-Contains $execution 'previous candidate' 'parity and regression comparisons stay separate'
+# Boundary discovery is part of semantic QA, not an unconditional new gate.
+foreach ($guide in @($plan,$verify,$review)) {
+    Assert-Contains $guide '#discover-boundary-scenarios' 'boundary search is reachable through plan, verify and review'
+}
+foreach ($signal in @('changed decision predicates', 'nearest valid and invalid', 'missing versus empty',
+    'intermediate observable state', 'root-cause variants', 'independent expected result',
+    'existing property-based tests', 'reproducible counterexample', 'no new dependency',
+    'no fixed quota', 'existing QA scenario/check IDs')) {
+    Assert-Contains $execution $signal "boundary discovery: $signal"
+}
+Assert-Contains $verify 'material missing boundary scenario' 'preflight rejects a consequential gap'
+Assert-Contains $review 'newly discovered material scenario' 'review checks implications outside the original example'
 Assert-Contains $verify 'named scenarios cannot disappear into a general criterion' 'preflight detects Markdown-to-contract loss'
 Assert-Contains $reviewReference 'one completion owner' 'Superpowers does not add a second gate'
 Assert-Contains $reviewReference 'targeted follow-up' 'same-turn fix and retest remain bounded'

@@ -92,6 +92,12 @@ work, confirm the reference source and distinguish an original mismatch from
 a regression against the previous candidate. Reject missing required
 coverage; preserve the accepted outcome when a prerequisite cannot run.
 
+For material behavior changes, independently sample the affected predicates,
+state and callers using [boundary discovery](../controlflow/references/execution.md#discover-boundary-scenarios).
+A material missing boundary scenario warrants revision before approval; generic
+negative-case labels or a passing suite do not cover a distinct outcome.
+Reuse adequately covered scenarios rather than expanding the plan arbitrarily.
+
 Check that each planned slice has an observable outcome, covers the criteria
 it names, and points to its QA scenario. Check material operational scenarios
 at the real entry point and failure boundary. For

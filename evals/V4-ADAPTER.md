@@ -98,6 +98,16 @@ detected for its intended reason and whether the corrected control passes.
 This is evidence of test sensitivity, not evidence that an agent will select
 the plan, reduce review turns, or match financial behavior in POK.
 
+The same pilot also includes an independent quota fixture for boundary discovery:
+exact upper limit, absent versus empty input, a sibling caller that bypasses
+validation, and loss of previous state during enqueue. A typical successful
+terminal check misses these four seeded faults; the derived probes detect each
+for its intended reason and the corrected control must pass. This remains a
+model-free demonstration, not proof that the new skill changes agent behavior.
+For a later paired agent trial score whether the agent discovers these cases
+without being told which fault exists, and distinguishes transient state from
+final state. Retain the same bounded effort for both versions.
+
 For a later paired agent trial use identical synthetic source, request, model,
 effort, speed, permissions and budget. Vary only the pinned ControlFlow build;
 record the exact skill activation, package/profile, candidate and evidence.

@@ -131,6 +131,38 @@ and name what is needed. Required scenarios and decisions remain outstanding.
 When user acceptance is required, present brief steps and expected results and
 record the user's actual decision through the existing human review path.
 
+## Discover boundary scenarios
+
+Before implementation for a material behavior change, derive cases from the
+contract and the actual changed decision predicates (including callers and
+data constraints), rather than listing generic edge cases. Keep an existing
+QA scenario's input, expected outcome/source and check binding together.
+
+- Partition the affected inputs by behavior. For a meaningful threshold or
+  predicate, select the nearest valid and invalid examples and the exact
+  boundary when representable (use the domain's unit/precision). Distinguish
+  missing versus empty, zero, duplicates or invalid shapes only when their
+  semantics differ. Include a normal case that prevents a blanket rejection.
+- For stateful changes, inspect intermediate observable state, not just the
+  terminal result: before, during and after a failed or successful operation.
+  Where ordering matters, exercise a relevant retry, interruption or competing
+  update, and check unchanged state or absence of forbidden effects.
+- For bugfixes, look for root-cause variants in affected sibling branches or
+  callers using the same assumption; test a materially distinct reachable
+  variant, not cosmetic permutations. Confirm the valid behavior still works.
+- For transformations with a meaningful invariant, inverse or independent
+  oracle, consider existing property-based tests or a small deterministic
+  enumeration. Define the independent expected result, retain a reproducible
+  counterexample (input/seed when applicable), and avoid tautological checks.
+  If a generator is unavailable, choose explicit adversarial examples;
+  no new dependency is required.
+
+Select cases by consequence and genuinely different outcomes, using no fixed
+quota. Reuse demonstrated existing coverage and record the reason a relevant
+case is redundant or unavailable. Map material cases to existing QA scenario/check IDs.
+For routine mechanical or light documentation changes do not perform a full
+boundary sweep. Use the existing risk matrix when multiple axes interact.
+
 ## Risk matrix for high-consequence changes
 
 For a migration or change with interacting inputs, material side effects or

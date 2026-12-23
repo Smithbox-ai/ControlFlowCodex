@@ -88,6 +88,11 @@ applicable existing helpers. Reuse native `/review` findings for this source.
 When behavior or a signature changes, find all affected callers, including
 unchanged consumers. Trace a representative input through the changed boundary.
 For numeric limits, compare values below, at and above the limit when relevant.
+Compare the original QA against affected paths using
+[boundary discovery](../controlflow/references/execution.md#discover-boundary-scenarios).
+For a newly discovered material scenario, verify its expected outcome against
+the accepted intent and obtain current evidence before completion; re-enter
+planning if scope or required expectations change. Do not silently drop it.
 For each material finding, give a reproducing case, the observed or predicted
 impact, the smallest correction and a check that would confirm the repair.
 

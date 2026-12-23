@@ -99,7 +99,10 @@ against the original outcome before editing: map the material scenarios to
 check if its assertions distinguish their outcomes. Leave formatting-only
 checks as hygiene, not business evidence. Mark an unavailable required
 scenario as `NOT_RUN` in existing evidence and name the prerequisite; do not
-silently narrow the task. Use the shared
+silently narrow the task. For material behavior changes, use
+[boundary discovery](../controlflow/references/execution.md#discover-boundary-scenarios)
+before finalizing QA, deriving scenarios from real predicates, state and callers.
+Use the shared
 [risk matrix](../controlflow/references/execution.md#risk-matrix-for-high-consequence-changes)
 when interacting inputs, migrations, or cross-step state warrant it.
 
